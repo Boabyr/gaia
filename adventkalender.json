@@ -1,0 +1,150 @@
+{
+  "1": {
+    "type": "fact",
+    "category": "Physik",
+    "text": "Physik-Fact: Kerzenflammen sind gelb, weil heiße Rußpartikel Licht durch Glühen abstrahlen 🕯️",
+    "reward": 2
+  },
+  "2": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Würfle mit !wuerfel und teile dein Ergebnis 🎲",
+    "reward": 3
+  },
+  "3": {
+    "type": "fact",
+    "category": "Chemie",
+    "text": "Chemie-Fact: Zucker karamellisiert ab ca. 170 °C – deshalb duftet Weihnachtsgebäck so lecker 🍪",
+    "reward": 2
+  },
+  "4": {
+    "type": "quiz",
+    "category": "Mathe",
+    "text": "Quiz: Wie viele verschiedene Permutationen gibt es für die Buchstaben von 'XMAS'? (Antwort mit !antwort <Zahl>)",
+    "answer": "24",
+    "reward": 5
+  },
+  "5": {
+    "type": "fact",
+    "category": "Musik",
+    "text": "Musik-Fact: Das Weihnachtslied 'Stille Nacht' wurde 1818 in Oberndorf bei Salzburg uraufgeführt 🎶",
+    "reward": 2
+  },
+  "6": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Pflege dein Tamagotchi mit !fuettern oder !streicheln 🐾",
+    "reward": 3
+  },
+  "7": {
+    "type": "fact",
+    "category": "Mathe",
+    "text": "Mathe-Fact: Advent = 'advenire' (lat. für 'Ankommen') – mathematisch spannend, weil Folgen auch 'ankommen' können ➡️",
+    "reward": 2
+  },
+  "8": {
+    "type": "quiz",
+    "category": "Physik",
+    "text": "Quiz: Welches physikalische Gesetz beschreibt die Flugbahn eines Schneeballs? (Antwort mit !antwort <Gesetz>)",
+    "answer": "Wurfparabel",
+    "reward": 5
+  },
+  "9": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Poste ein Weihnachts-Meme im Channel 🎄",
+    "reward": 3
+  },
+  "10": {
+    "type": "fact",
+    "category": "Chemie",
+    "text": "Chemie-Fact: Zimt enthält Zimtaldehyd – das Molekül, das für den typischen Weihnachtsgeruch sorgt 🌿",
+    "reward": 2
+  },
+  "11": {
+    "type": "fact",
+    "category": "Mathe",
+    "text": "Mathe-Fact: Adventskalender sind eigentlich diskrete Strukturen – jeder Tag ist ein diskreter Schritt 📅",
+    "reward": 2
+  },
+  "12": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Teile ein Lernskript oder eine Unterlage mit deinen Kommiliton:innen 📚",
+    "reward": 5
+  },
+  "13": {
+    "type": "fact",
+    "category": "Physik",
+    "text": "Physik-Fact: Weihnachtslichterketten sind meist Parallelschaltungen – so bleibt das Licht an, auch wenn eine Lampe kaputt geht 💡",
+    "reward": 2
+  },
+  "14": {
+    "type": "quiz",
+    "category": "Chemie",
+    "text": "Quiz: Welches Element steckt in LEDs und sorgt für Weihnachtsbeleuchtung? (Antwort mit !antwort <Element>)",
+    "answer": "Gallium",
+    "reward": 5
+  },
+  "15": {
+    "type": "action",
+    "category": "Musik",
+    "text": "Aktion: Singe ein Weihnachtslied und poste ein Emoji, das dazu passt 🎤",
+    "reward": 3
+  },
+  "16": {
+    "type": "fact",
+    "category": "Mathe",
+    "text": "Mathe-Fact: Die Zahl 24 ist besonders – sie hat 8 Teiler und ist die kleinste Zahl mit genau 8 Teiler 🔢",
+    "reward": 2
+  },
+  "17": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Schreibe einen Fun-Fact aus deinem Fachgebiet in den Chat ✨",
+    "reward": 3
+  },
+  "18": {
+    "type": "fact",
+    "category": "Physik",
+    "text": "Physik-Fact: Schneeflocken sind perfekte Beispiele für Symmetrie – jede hat eine sechszählige Struktur ❄️",
+    "reward": 2
+  },
+  "19": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Poste dein Lieblings-Weihnachtslied als YouTube-Link 🎶",
+    "reward": 3
+  },
+  "20": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Erzähle eine kurze Weihnachtsanekdote aus deinem Studium 🎓",
+    "reward": 3
+  },
+  "21": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Poste ein Emoji, das deine aktuelle Lernstimmung beschreibt 📖",
+    "reward": 2
+  },
+  "22": {
+    "type": "quiz",
+    "category": "Mathe",
+    "text": "Quiz: Berechne 2^11 – so viele Möglichkeiten gäbe es theoretisch für 11 Adventsgeschenke 🎁",
+    "answer": "2048",
+    "reward": 5
+  },
+  "23": {
+    "type": "action",
+    "category": "Allgemein",
+    "text": "Aktion: Poste ein Bild von deinem Lernplatz oder deiner Weihnachtsdeko 🎄",
+    "reward": 3
+  },
+  "24": {
+    "type": "special",
+    "category": "Allgemein",
+    "text": "🎅 Frohe Weihnachten! Heute gibt es ein großes Geschenk: Alle aktiven Nutzer erhalten 10 MoodleCoins!",
+    "reward": 10
+  }
+}
