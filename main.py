@@ -137,6 +137,27 @@ def load_all_cogs(bot, package="."):
 # -----------------------------
 # Start
 # -----------------------------
+@bot.event
+async def setup_hook():
+# Load cogs asynchronously
+    try:
+        await bot.load_extension("tamagotchi")
+        print("📦 Cog tamagotchi geladen.")
+    except Exception as e:
+        print(f"⚠️ Fehler beim Laden von tamagotchi: {e}")
+
+    try:
+        await bot.load_extension("adventkalender")
+        print("📦 Cog adventkalender geladen.")
+    except Exception as e:
+        print(f"⚠️ Fehler beim Laden von adventkalender: {e}")
+
+    try:
+        await bot.load_extension("shop")
+        print("📦 Cog shop geladen.")
+    except Exception as e:
+        print(f"⚠️ Fehler beim Laden von shop: {e}")
 
 TOKEN = os.getenv("DISCORD_TOKEN")  # Token aus Umgebungsvariable
+
 bot.run(TOKEN)

@@ -77,8 +77,16 @@ class Tamagotchi(commands.Cog):
         user_id = str(ctx.author.id)
         heute = datetime.now().date().isoformat()
 
+        # initialize user only once
         if user_id not in daten:
-            daten[user_id] = {"start": datetime.now().isoformat(), "fuettern": {}, "kuscheln": None, "spielen": None, "gesund": True, "event": None}
+            daten[user_id] = {
+                "start": datetime.now().isoformat(),
+                "fuettern": {},
+                "kuscheln": None,
+                "spielen": None,
+                "gesund": True,
+                "event": None
+            }
 
         event = self.zufalls_event(daten, user_id)
 
@@ -94,11 +102,13 @@ class Tamagotchi(commands.Cog):
             await ctx.send("🐱 Deine Katze ist satt und will heute nichts mehr essen.")
             return
 
+        # increment and persist
         daten[user_id]["fuettern"][heute] = fuettern_count + 1
         speichere_daten(daten)
 
         coins = add_moodlecoins(ctx.author.id, 5, reason="tamagotchi_fuettern")
         await ctx.send(f"🐾 Deine Katze hat gefressen und schnurrt zufrieden. (+5 MoodleCoins, Stand: {coins})")
+
 
     @commands.command(name="streicheln")
     async def streicheln(self, ctx):
@@ -186,5 +196,5 @@ class Tamagotchi(commands.Cog):
             await ctx.send("🩺 Deine Katze wurde behandelt und ist wieder gesund! (Kosten: 10 MoodleCoins)")
 
 # Setup-Funktion für den Bot
-def setup(bot):
-    bot.add_cog(Tamagotchi(bot))   # oder AdventKalender(bot), Shop(bot) etc.
+async def setup(bot):
+    await bot.add_cog(Tamagotchi(bot))   # oder AdventKalender(bot), Shop(bot) etc.

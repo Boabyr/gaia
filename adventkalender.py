@@ -76,5 +76,5 @@ class AdventKalender(commands.Cog):
             await ctx.send("❌ Leider falsch – versuch es nochmal!")
 
 # Setup-Funktion für den Bot
-def setup(bot):
-    bot.add_cog(AdventKalender(bot))
+async def setup(bot):
+    await bot.add_cog(AdventKalender(bot))
