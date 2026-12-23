@@ -1,13 +1,27 @@
 """Hilfe, Umfragen, Fach-Rollen und Datenexport."""
+import io
+
 import discord
 from discord.ext import commands
 
+import rollen
 import zustand
 from hilfe import HilfeMenue, start_embed
 from konfig import reaction_role_map, rollen_beschreibung
 from rollen import setze_rollen_message_id
 from umfrage import cmd_jaein, cmd_umfrage
 from zustand import daten, speichern
+
+
+def _kuerze(zeilen: list[str], platz: int = 2900) -> str:
+    """So viele Zeilen, wie in eine Nachricht passen (alle Embeds zusammen höchstens 6000 Zeichen)."""
+    passt, laenge = [], 0
+    for i, zeile in enumerate(zeilen):
+        laenge += len(zeile) + 1
+        if laenge > platz:
+            return "\n".join(passt) + f"\n… und {len(zeilen) - i} weitere"
+        passt.append(zeile)
+    return "\n".join(passt) or "Es gibt noch keine."
 
 
 class Verwaltung(commands.Cog):
@@ -39,10 +53,10 @@ class Verwaltung(commands.Cog):
     async def rollenmenue(self, ctx):
         """Postet die Nachricht, über die sich alle ihre Fächer aussuchen."""
         fehlend = [name for name in reaction_role_map.values()
-                   if not discord.utils.get(ctx.guild.roles, name=name)]
+                   if not rollen.finde(ctx.guild, name)]
         if fehlend:
             await ctx.send("⚠️ Diese Rollen fehlen am Server: " + ", ".join(fehlend)
-                           + ". Bitte leg sie zuerst an.", ephemeral=True)
+                           + ". Leg sie an oder ordne vorhandene zu, `!rollenscan` zeigt dir alles.", ephemeral=True)
             return
         embed = discord.Embed(
             title="📚 Welche Fächer sind deine?", color=discord.Color.green(),
@@ -55,6 +69,33 @@ class Verwaltung(commands.Cog):
             await nachricht.add_reaction(emoji)
         self.bot.rollen_message_id = setze_rollen_message_id(daten, nachricht.id, speichern)
         await ctx.send("✅ Die Fach-Rollen sind aktiv.", ephemeral=True)
+
+    @commands.hybrid_command()
+    @commands.guild_only()
+    @commands.has_permissions(administrator=True)
+    async def rollenscan(self, ctx):
+        """Liest alle Rollen am Server aus und zeigt, welche Gaia noch fehlen."""
+        scan = rollen.scanne(ctx.guild)
+        braucht = []
+        for b in scan["braucht"]:
+            zeile = f"{'❌' if not b['rolle'] else '⚠️' if b['problem'] else '✅'} **{b['name']}** ({b['zweck']})"
+            if b["rolle"]:
+                zeile += (f": heißt hier **{b['heisst']}**" if b["heisst"] != b["name"] else "") \
+                    + (f": {b['problem']}" if b["problem"] else "")
+            else:
+                zeile += f": fehlt, vielleicht **{b['vorschlag']['name']}**?" if b["vorschlag"] else ": fehlt"
+            braucht.append(zeile)
+        alle = [f"**{r['name']}**, {r['leute']} Mitglied{'er' if r['leute'] != 1 else ''}"
+                + (f" ({r['problem']})" if r["problem"] else "") for r in scan["server"]]
+        embeds = [discord.Embed(title=titel, description=_kuerze(zeilen), color=discord.Color.green())
+                  for titel, zeilen in (("🎭 Rollen, die Gaia braucht", braucht),
+                                        (f"📋 Alle {len(alle)} Rollen am Server", alle))]
+        if fehlt := rollen.fehlende_rechte(ctx.guild.me.guild_permissions):
+            embeds[0].add_field(name="⚠️ Diese Rechte fehlen Gaia", value=", ".join(fehlt))
+        embeds[0].set_footer(text="Zuordnen kannst du sie im Lehrerzimmer unter „Direktion“.")
+        datei = discord.File(io.BytesIO(rollen.lege_bericht_ab(ctx.guild).encode()), filename="rollen-scan.md")
+        await ctx.send("Die Datei enthält alles mit Rechten und Reihenfolge, zum Weitergeben und Prüfen.",
+                       embeds=embeds, file=datei, ephemeral=True)
 
     @commands.hybrid_command()
     @commands.has_permissions(administrator=True)

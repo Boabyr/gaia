@@ -37,7 +37,7 @@ main { overflow-y: auto; padding: 20px 24px 20px 0; }
 .umschlag i { position: absolute; top: 3px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--marker); border: 2px solid var(--tinte); }
 .umschlag.heute { --farbe: #1f4d3a; } .umschlag.katze { --farbe: #e07b2e; } .umschlag.spiele { --farbe: #d4402f; }
 .umschlag.quiz { --farbe: #2a9458; } .umschlag.lernen { --farbe: #2f6fbf; } .umschlag.pinnwand { --farbe: #b98a55; }
-.umschlag.ich { --farbe: #eeb422; } .umschlag.rueckblick { --farbe: #7a55a8; } .umschlag.direktion { --farbe: #20242e; }
+.umschlag.musik { --farbe: #c2447e; } .umschlag.ich { --farbe: #eeb422; } .umschlag.rueckblick { --farbe: #7a55a8; } .umschlag.direktion { --farbe: #20242e; }
 
 .heft { display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: calc(100vh - 40px); border-radius: 3px 10px 10px 3px;
   background: linear-gradient(var(--karo) 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, var(--karo) 1px, transparent 1px) 0 0 / 20px 20px, var(--papier); }
@@ -181,6 +181,16 @@ summary { cursor: pointer; color: var(--tinte); font-weight: 700; margin-bottom:
 .termin { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid #b6cbe0; }
 .termin .wann { text-align: center; } .termin .wann b { display: block; } .termin .gaeste { margin: .6rem 0; }
 
+/* ---- Musik ---- */
+.kassette { position: relative; max-width: 480px; margin: 1.2rem 0; } .kassette svg { display: block; width: 100%; }
+.etikett { position: absolute; top: 11.5%; left: 8.5%; right: 8.5%; border-bottom: 2px solid #9db2cf; } .etikett b { display: block; font: 400 1.6rem/1.2 var(--hand); color: var(--tinte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .etikett small { display: block; line-height: 1.3; }
+.spule { transform-box: fill-box; transform-origin: center; } .kassette[data-laeuft="true"] .spule { animation: spulen 4s linear infinite; } @keyframes spulen { to { transform: rotate(360deg); } }
+.bandzeit { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.lautstaerke { display: flex; align-items: center; gap: 8px; } .lautstaerke > span { display: flex; align-items: flex-end; gap: 3px; } .lautstaerke i { width: 6px; background: #c3cedb; border-radius: 2px; } .lautstaerke [data-an="true"] { background: var(--tinte); }
+.wunsch { display: flex; flex-wrap: wrap; gap: 10px; max-width: 640px; } .wunsch input { flex: 1 1 240px; width: auto; } .sammlung + .leer { margin-top: .6rem; }
+.wartend { display: grid; gap: 10px; } .wartend li { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .wartend span, .sammlung li > span { min-width: 0; flex: 1; overflow-wrap: anywhere; } .wartend small, .sammlung small { display: block; }
+.stern { border: 0; background: none; padding: 0 4px; font-size: 1.5rem; line-height: 1; color: #8a5f00; } .haken-feld { display: flex; gap: 9px; align-items: baseline; } .haken-feld input { width: auto; }
+
 /* ---- Pinnwand ---- */
 .kork { min-height: calc(100vh - 40px); border: 12px solid var(--holz); border-radius: 6px; padding: 24px 26px 40px; background: radial-gradient(#b98a55 18%, transparent 20%) 0 0 / 9px 11px, radial-gradient(#a87a46 16%, transparent 18%) 4px 5px / 13px 9px, #c79b66; }
 .kork h1 { color: #38230d; }
@@ -199,6 +209,7 @@ summary { cursor: pointer; color: var(--tinte); font-weight: 700; margin-bottom:
 .orden { display: flex; flex-wrap: wrap; gap: 6px 8px; } .orden li { border: 2px solid #b8c5d8; border-radius: 5px; padding: 1px 9px; color: var(--blass); background: #fff; } .orden [data-da="true"] { background: var(--marker); border-color: var(--tinte); color: var(--tinte); font-weight: 700; }
 table { border-collapse: collapse; } th { text-align: left; font-weight: 400; } thead th { color: var(--blass); font-size: .92rem; }
 .zeugnis, .monate { width: 100%; max-width: 640px; background: #fff; margin: 1rem 0; } .zeugnis :is(th, td), .monate :is(th, td) { padding: 8px 14px; border: 1px solid #9db2cf; } .zeugnis td, .zeugnis thead th + th { text-align: right; }
+.zeugnis.rollen :is(td, thead th) { text-align: left; } .rollen small { display: block; } .rollen .knopf { margin-top: 8px; } .rollen th { vertical-align: top; }
 .note { font: 400 1.5rem/1 var(--hand); color: var(--rotstift); }
 .monate td:nth-child(2) { width: 50%; } .strich { display: inline-block; height: 13px; background: #2f6fbf; margin-right: 8px; border-radius: 0 3px 3px 0; vertical-align: -1px; }
 .fleiss { margin-bottom: 1.1rem; } .fleiss ol { display: grid; gap: 6px; margin-top: 4px; } .fleiss p { color: var(--blass); }
@@ -257,6 +268,7 @@ table { border-collapse: collapse; } th { text-align: left; font-weight: 400; } 
   .blatt, .rand { padding: 20px 16px 26px; } .tisch { padding: 16px 12px 24px; } .tafel { border-width: 7px; padding: 16px 18px 18px; } .tafel h1 { font-size: 2rem; } h1 { font-size: 1.7rem; }
   .zettel { bottom: 74px; }
   .spielregal li { grid-template-columns: 96px 1fr; gap: 8px 14px; } .spielregal .knopf { grid-column: 2; justify-self: start; } .faecherbild .karte { width: 42px; } .mini, .spielbild { height: 62px; } .buchstabenbild { font-size: 2.6rem; width: 64px; } .rechenbild { font-size: 1.6rem; line-height: 56px; padding: 0 9px; }
+  .etikett { top: 9.5%; } .etikett b { font-size: 1.3rem; line-height: 1.15; } .etikett small { font-size: .75rem; line-height: 1.2; }
   .ausweis, .advent { gap: 14px; } .bild.gross { width: 62px; height: 62px; } .fokus.laeuft { grid-template-columns: 1fr; justify-items: center; text-align: center; } .termin { grid-template-columns: 1fr; gap: 4px; } .termin .wann { text-align: left; } .termin .wann b { display: inline; margin-right: 8px; }
   .letzte_stunde .spielfeld { padding: 12px 8px; margin: 0 -6px; } .mitte { gap: 12px; } .gegner { gap: 6px; } .gegner li { padding: 3px 7px; gap: 5px; font-size: .88rem; } .gegner .bild { width: 22px; height: 22px; font-size: .8rem; } .rueckseiten .karte { display: none; } .rueckseiten b { margin: 0; }
   .hand { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; padding: 26px 12px 6px; } .hand button { flex: none; width: 76px; margin: 0 -8px; } .rufe { min-height: 0; }

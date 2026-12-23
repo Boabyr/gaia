@@ -5,6 +5,7 @@ import discord
 from discord.ext import commands
 
 import dienste
+import rollen
 import zustand
 from konfig import level_rewards
 from moodlecoins import get_moodlecoins
@@ -51,10 +52,11 @@ class XP(commands.Cog):
             await channel.send(text)
 
     async def _orden_verleihen(self, member, name: str) -> bool:
-        rolle = discord.utils.get(member.guild.roles, name=name)
+        rolle = rollen.finde(member.guild, name)
         if rolle is None:
             return False
-        alte = [r for r in member.roles if r.name in level_rewards.values() and r != rolle]
+        orden = [rollen.finde(member.guild, n) for n in level_rewards.values()]
+        alte = [r for r in member.roles if r in orden and r != rolle]
         try:
             await member.add_roles(rolle, reason="Level-Orden")
             if alte:

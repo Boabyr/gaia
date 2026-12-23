@@ -1,5 +1,5 @@
 import { anmelden } from "./discord";
-import type { Antwort, Stand, Tisch, TischKurz } from "./typen";
+import type { Antwort, MusikStand, Stand, Tisch, TischKurz } from "./typen";
 
 async function rufe<T>(pfad: string, body?: object, zweiter = false): Promise<T> {
   const token = await anmelden(zweiter);
@@ -22,4 +22,5 @@ async function rufe<T>(pfad: string, body?: object, zweiter = false): Promise<T>
 
 export const holeStand = () => rufe<Stand>("/api/stand");
 export const holeTisch = () => rufe<{ tisch: Tisch | null; tische: TischKurz[] }>("/api/tisch");
+export const holeMusik = () => rufe<MusikStand>("/api/musik");
 export const schicke = (aktion: string, mehr: object = {}) => rufe<Antwort>("/api/aktion", { ...mehr, aktion });

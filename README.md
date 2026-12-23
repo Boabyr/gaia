@@ -13,6 +13,8 @@ Fast alle Befehle gehen mit `/` und mit `!`. `/hilfe` zeigt sie nach Bereichen.
   Galgenmännchen, Stadt, Land, Fluss, Käsekästchen (auch gegen Computer) und Kopfrechnen.
 - **Gemeinsam lernen:** Lerntreffen mit Zusagen (`!treffen`), Fokuszeit und Lernzeit im Sprachkanal
   (`!lernen`), ein gemeinsames Wochenziel (`!wochenziel`).
+- **Musik (`!musik`):** Stücke von YouTube im Sprachkanal, mit gemeinsamer Warteschlange, Abstimmung und
+  Sammlung. Technik vom Suffkoppbot.
 - **Pinnwand:** Sprüche sammeln (`!spruch`), Beiträge mit genug ⭐ kommen von selbst dazu.
 - **XP und Level:** Nachrichten und Quiz bringen XP, dazu Ranglisten, Profil und Tagesbonus (`!daily`).
 - **MoodleCoins:** Währung für Shop (`!shop`, `!buy`) und Tierarzt.
@@ -27,9 +29,22 @@ XP und Coins gibt es für höchstens eine Nachricht pro Minute, Befehle zählen 
 ## Einrichtung
 
 Im [Discord-Entwicklerportal](https://discord.com/developers/applications) unter „Bot“ müssen
-**Message Content Intent** und **Server Members Intent** eingeschaltet sein. Der Bot braucht am
-Server die Rechte, Rollen zu verwalten, Nachrichten zu verwalten, Mitglieder im Timeout zu halten
-und das Audit-Log zu lesen. Seine Rolle muss über allen Rollen stehen, die er vergibt.
+**Message Content Intent** und **Server Members Intent** eingeschaltet sein. Den Presence Intent
+braucht Gaia nicht.
+
+Am Server braucht Gaia diese Rechte, **nicht** „Administrator“:
+
+| Wofür | Rechte |
+|---|---|
+| Schreiben | Kanäle ansehen, Nachrichten senden, Nachrichten in Threads senden, Links einbetten, Dateien anhängen, Nachrichtenverlauf lesen, Reaktionen hinzufügen |
+| Moderation | Nachrichten verwalten, Mitglieder im Timeout halten, Audit-Log einsehen |
+| Fächer, Shop, Orden | Rollen verwalten |
+| Musik | Verbinden, Sprechen |
+
+Dieser Link lädt Gaia genau damit ein (CLIENT_ID ersetzen):
+`https://discord.com/oauth2/authorize?client_id=CLIENT_ID&scope=bot+applications.commands&permissions=1374661242048`
+
+Die Rolle von Gaia muss über allen Rollen stehen, die Gaia vergibt.
 
 ```bash
 pip install -r requirements.txt
@@ -62,6 +77,8 @@ Nur `DISCORD_TOKEN` ist Pflicht.
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | schalten das Lehrerzimmer ein, siehe [Anleitung](docs/lehrerzimmer-einrichten.md) |
 | `WEB_URL` | öffentliche Adresse, damit das Lehrerzimmer auch im Browser geht |
 | `WEB_PORT` | Port des Webservers (Standard 8083) |
+| `JUKEBOX_PROXY` | HTTP-Proxy für YouTube, wenn YouTube die Adresse des Servers sperrt |
+| `YTDLP_COOKIES` | Notlösung dafür: Cookie-Datei für yt-dlp |
 | `STARTROLLE` | Name der Rolle für neue Mitglieder |
 | `DATEN_ORDNER` | Ort der Datenbank (Standard: aktueller Ordner, im Container `/data`) |
 
@@ -73,7 +90,18 @@ Der Bot legt keine Rollen an. Diese Namen erwartet er, wenn du die Funktion nutz
 - Shop: VIP, Event-Manager
 - Orden ab Level 10, 20, 30 und 40: Bronzene Kreide, Silberne Kreide, Goldene Kreide, Goldene Tafel
 
-Anpassen lässt sich das in `konfig.py` und `shop.py`.
+Heißen sie bei euch anders, ordnet die Moderation sie im Lehrerzimmer unter „Direktion“ zu.
+`/rollenscan` liest alle Rollen aus und schickt sie als Datei `rollen-scan.md`: mit Reihenfolge,
+Rechten, Kanal-IDs und allem, was Gaia noch fehlt, aber ohne Namen von Mitgliedern. Dieselbe Datei
+liegt nach jedem Start im `DATEN_ORDNER`.
+
+Weitere Fächer, Orden und Artikel trägst du in `konfig.py` und `shop.py` ein.
+
+### Musik
+
+Braucht `ffmpeg`, `deno` und `yt-dlp`, das Docker-Image bringt alles mit. Prüfen:
+`docker exec gaia sh /app/scripts/musik-selbsttest.sh`. Sperrt YouTube den Server, hilft
+`JUKEBOX_PROXY` (Anleitung im Repo `discord-bots`, `docs/jukebox-heimtunnel.md`).
 
 ### Daten aus der ersten Version
 

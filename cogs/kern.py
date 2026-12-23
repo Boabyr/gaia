@@ -5,9 +5,10 @@ from datetime import datetime, timezone
 import discord
 from discord.ext import commands
 
+import rollen
+import statistik
 from fehler import GehtNicht
 from konfig import STARTROLLE, WELCOME_CHANNEL_ID, reaction_role_map
-import statistik
 from moderation import modlog
 from moodlecoins import COINS_NACHRICHT, add_moodlecoins
 from utils import (aktualisiere_streak, darf_basis_xp, finde_verbotswort, setze_cooldown,
@@ -97,7 +98,7 @@ class Kern(commands.Cog):
         if member.bot:
             return
         if STARTROLLE:
-            rolle = discord.utils.get(member.guild.roles, name=STARTROLLE)
+            rolle = rollen.finde(member.guild, STARTROLLE)
             if rolle is None:
                 print(f"⚠️ Die Startrolle {STARTROLLE} gibt es am Server nicht.")
             else:
@@ -120,7 +121,7 @@ class Kern(commands.Cog):
         guild = self.bot.get_guild(payload.guild_id)
         member = guild.get_member(payload.user_id) if guild else None
         name = reaction_role_map.get(str(payload.emoji))
-        rolle = discord.utils.get(guild.roles, name=name) if member and name else None
+        rolle = rollen.finde(guild, name) if member and name else None
         if rolle is None:
             return
         try:

@@ -57,11 +57,25 @@ export type Stand = {
     bereiche: { art: string; text: string; ich: number; alle: number; beste: Paar[] }[];
     monate: { monat: string; lernminuten: number; nachrichten: number }[];
   };
-  moderation: { worte: string[]; vorschlaege: string[] } | null;
+  moderation: {
+    worte: string[]; vorschlaege: string[];
+    rollen: {
+      braucht: { zweck: string; name: string; rolle: string | null; heisst: string | null; problem: string | null; zugeordnet: boolean; vorschlag: { id: string; name: string } | null }[];
+      server: { id: string; name: string; leute: number; problem: string | null }[];
+    };
+  } | null;
+};
+
+export type Stueck = { vid: string; titel: string; von: string; stern: boolean };
+export type MusikStand = {
+  kanal: string | null; mein_kanal: string | null; dabei: boolean;
+  laeuft: (Stueck & { dauer: number; position: number }) | null; laedt: Stueck | null; pausiert: boolean;
+  schlange: Stueck[]; stimmen: number; gestimmt: boolean; noetig: number; stufe: number; stufen: number;
+  auswahl: boolean; hinweis: string | null; sammlung: Stueck[];
 };
 
 export type Frage = { fach: string; frage: string; antworten: string[] };
-export type Antwort = { meldung?: string; stand?: Stand; tisch?: Tisch | null; frage?: Frage; richtig?: boolean; loesung?: number };
+export type Antwort = { meldung?: string; stand?: Stand; tisch?: Tisch | null; frage?: Frage; richtig?: boolean; loesung?: number; musik?: MusikStand };
 
 // --- Spiele ------------------------------------------------------------------------------
 export type Spielart = "letzte_stunde" | "galgen" | "stadt_land_fluss" | "kaesekaestchen" | "kopfrechnen";

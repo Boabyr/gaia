@@ -6,4 +6,5 @@ __pycache__/
 /data_*.json
 heartbeat*
 node_modules/
+rollen-scan.md
 web/dist/

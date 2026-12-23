@@ -37,6 +37,13 @@ BEREICHE = {
         "`!wochenziel`: unser gemeinsames Ziel",
         "Zu zweit im Sprachkanal zählt die Zeit automatisch.",
     ],
+    "🎵 Musik im Sprachkanal": [
+        "`!musik`: was gerade läuft und was wartet",
+        "`!musik dazu <YouTube-Link>`: ein Stück in die Warteschlange stellen",
+        "`!musik pause`, `!musik weiter`: anhalten und fortsetzen",
+        "`!musik naechstes`: das nächste Stück, bei fremden wird abgestimmt",
+        "`!musik stopp`: Gaia aus dem Sprachkanal schicken",
+    ],
     "📌 Pinnwand": [
         "`!spruch [@Mitglied]`: ein zufälliger Spruch",
         "`!spruch neu @Mitglied <Text>`: einen aufhängen",
@@ -74,6 +81,7 @@ ADMIN = [
     "`!verbot_liste`, `!verbot_hinzufuegen <Wort>`, `!verbot_loeschen <Wort>`",
     "`!addxp @Mitglied <Menge>`, `!removexp @Mitglied <Menge>`",
     "`!geburtstag_admin @Mitglied TT.MM`, `!geburtstag_admin_loeschen @Mitglied`",
+    "`!rollenscan`: alle Rollen am Server auslesen und mit denen von Gaia abgleichen",
     "`!rollenmenue`: Nachricht für die Fach-Rollen posten",
     "`!rollenmessage [ID]`: bestehende Nachricht dafür verwenden",
     "`!export`: lesbare Kopie aller Daten schreiben",

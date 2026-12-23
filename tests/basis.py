@@ -4,6 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import discord
 from discord.ext import commands
 
 import main
@@ -41,9 +42,11 @@ class Basis(unittest.IsolatedAsyncioTestCase):
         return MagicMock(content=text, author=c.author, guild=c.guild, channel=c.channel, delete=AsyncMock())
 
     @staticmethod
-    def rolle(name):
-        rolle = MagicMock()
+    def rolle(name, **rechte):
+        rolle = MagicMock(id=abs(hash(name)) % 10**15 + 1, managed=False, members=[], position=1,
+                          permissions=discord.Permissions(**rechte))
         rolle.name = name
+        rolle.is_default.return_value = name == "@everyone"
         return rolle
 
     async def ruf(self, name, ctx, *args, **kwargs):

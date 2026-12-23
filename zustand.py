@@ -32,6 +32,7 @@ BEREICHE = {
     "advent_geoeffnet": dict, "advent_geloest": dict,
     "geburtstage": dict, "abwesenheiten": dict, "erinnerungen": dict,
     "verwarnungen": dict, "verbotsworte": list, "vorschlaege": list,
+    "rollen": dict, "musik": dict,
 }
 
 # (uid, XP vorher, XP nachher) je Levelaufstieg, bis ihn cogs/xp.py meldet

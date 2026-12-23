@@ -17,6 +17,7 @@ import konfig
 import lernzeit
 import pinnwand
 import quiz
+import rollen
 import statistik
 import treffen
 import verbotsworte
@@ -115,6 +116,7 @@ class Lehrerzimmer(commands.Cog):
             "hole_nutzer": self._hole_nutzer, "ist_mitglied": lambda uid: self._member(uid) is not None,
             "hole_bild": self._hole_bild, "stand": self.stand, "aktion": self.aktion,
             "tisch": lambda uid: {"tisch": self.tische.sicht(uid), "tische": self.tische.liste()},
+            "musik": lambda uid: self.bot.get_cog("Jukebox").stand(uid),
             "static_dir": konfig.WEB_STATIC, **ersatz})
 
     @commands.hybrid_command(name="lehrerzimmer")
@@ -178,6 +180,11 @@ class Lehrerzimmer(commands.Cog):
         member = server.get_member(int(uid)) if server and uid.isdecimal() else None
         return None if member is None or member.bot else member
 
+    def _hat(self, uid: str, name: str) -> bool:
+        member = self._member(uid)
+        rolle = rollen.finde(member.guild, name)
+        return rolle is not None and rolle in member.roles
+
     def _ist_admin(self, uid: str) -> bool:
         return self._member(uid).guild_permissions.administrator
 
@@ -213,7 +220,7 @@ class Lehrerzimmer(commands.Cog):
                         for t in treffen.kommende(daten["treffen"], jetzt())],
             "lernen": self._lernen(uid), "quiz": self._quiz(), "ranglisten": self._ranglisten(),
             "shop": [{"key": key, **{k: i[k] for k in ("name", "price", "description")},
-                      "hat": any(r.name == i["name"] for r in self._member(uid).roles)}
+                      "hat": self._hat(uid, i["name"])}
                      for key, i in list_items().items()],
             "sprueche": daten["sprueche"][::-1],
             "beitraege": [{"nr": mid, **{k: b[k] for k in ("uid", "text", "sterne", "kanal", "url", "datum")}}
@@ -222,7 +229,8 @@ class Lehrerzimmer(commands.Cog):
                            for tage, wann, art, was in geburtstage.ereignisse(daten, 45)],
             "abwesend": abwesenheit.urlaube(daten),
             "spiele": self._spiele(), "rueckblick": statistik.rueckblick(uid),
-            "moderation": ({"worte": daten["verbotsworte"], "vorschlaege": daten["vorschlaege"]}
+            "moderation": ({"worte": daten["verbotsworte"], "vorschlaege": daten["vorschlaege"],
+                            "rollen": rollen.scanne(self.bot.server)}
                            if self._ist_admin(uid) else None),
         }
         speichern()     # Katze und Wochenziel können beim Ansehen neu entstehen
@@ -230,8 +238,6 @@ class Lehrerzimmer(commands.Cog):
 
     def _ich(self, uid: str) -> dict:
         member, s = self._member(uid), get_profil_stats(uid, daten)
-        rollen = {r.name for r in member.roles}
-        server_rollen = {r.name for r in member.guild.roles}
         return {
             "uid": uid, "admin": self._ist_admin(uid), "mod": member.guild_permissions.manage_messages,
             "coins": get_moodlecoins(uid), "xp": s["xp"], "level": s["level"], "titel": s["title"],
@@ -242,8 +248,8 @@ class Lehrerzimmer(commands.Cog):
             "bonus_coins": COINS_TAGESBONUS,
             "orden": [{"level": lv, "name": name, "da": s["level"] >= lv}
                       for lv, name in konfig.level_rewards.items()],
-            "faecher": [{"emoji": e, "name": name, "text": konfig.rollen_beschreibung[e], "hat": name in rollen}
-                        for e, name in konfig.reaction_role_map.items() if name in server_rollen],
+            "faecher": [{"emoji": e, "name": name, "text": konfig.rollen_beschreibung[e], "hat": self._hat(uid, name)}
+                        for e, name in konfig.reaction_role_map.items() if rollen.finde(member.guild, name)],
             "geburtstag": daten["geburtstage"].get(uid),
             "erinnerungen": [{"nr": i, "text": e["text"], "wann": e["faellig"]}
                              for i, e in enumerate(offene_erinnerungen(uid, daten), 1)],
@@ -318,7 +324,7 @@ class Lehrerzimmer(commands.Cog):
         except ValueError as e:         # so melden abwesenheit.py und geburtstage.py falsche Eingaben
             raise GehtNicht(f"⚠️ {e}") from None
         ergebnis = ergebnis if isinstance(ergebnis, dict) else {"meldung": ergebnis}
-        if tu == self.tu_spielzug:      # läuft im Sekundentakt, da genügt der Tisch
+        if tu in (self.tu_spielzug, self.tu_musik):      # haben ihre eigene schnelle Abfrage
             return ergebnis
         await self.bot.get_cog("XP").melde_aufstiege(self.bot.server, self.bot.get_cog("Gemeinsam").kanal())
         return {**ergebnis, "stand": self.stand(uid)}
@@ -410,7 +416,7 @@ class Lehrerzimmer(commands.Cog):
     async def tu_fach(self, uid, b):
         name = b.get("name")
         member = self._member(uid)
-        rolle = discord.utils.get(member.guild.roles, name=name) \
+        rolle = rollen.finde(member.guild, name) \
             if name in list(konfig.reaction_role_map.values()) else None
         if rolle is None:
             raise GehtNicht("⚠️ Dieses Fach gibt es nicht.")
@@ -473,6 +479,19 @@ class Lehrerzimmer(commands.Cog):
         verbotsworte.entferne(daten, str(b.get("wort") or ""))
         speichern()
         return "🗑️ Das Wort ist von der Liste."
+
+    async def tu_rolle_zuordnen(self, uid, b):
+        self._pruefe_admin(uid)
+        text = rollen.ordne_zu(self.bot.server, b.get("name"), str(b.get("rolle") or ""))
+        speichern()
+        return text
+
+    # ---- Musik -------------------------------------------------------------------------
+
+    async def tu_musik(self, uid, b):
+        jukebox = self.bot.get_cog("Jukebox")
+        text = await jukebox.tu(self._member(uid), b.get("was"), b.get("wert"))
+        return {"meldung": text, "musik": jukebox.stand(uid)}
 
     # ---- Spiele ------------------------------------------------------------------------
 

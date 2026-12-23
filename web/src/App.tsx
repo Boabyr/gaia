@@ -7,6 +7,7 @@ import { Heute } from "./seiten/Heute";
 import { IchSeite } from "./seiten/Ich";
 import { KatzenSeite } from "./seiten/Katze";
 import { Lernen } from "./seiten/Lernen";
+import { Musik } from "./seiten/Musik";
 import { Pinnwand } from "./seiten/Pinnwand";
 import { Quiz } from "./seiten/Quiz";
 import { Rueckblick } from "./seiten/Rueckblick";
@@ -16,7 +17,7 @@ import type { Stand, Tisch, TischKurz } from "./typen";
 
 const HEFTE: [Seite, string][] = [
   ["heute", "Heute"], ["katze", "Katze"], ["spiele", "Spiele"], ["quiz", "Quiz"], ["lernen", "Lernen"],
-  ["pinnwand", "Pinnwand"], ["ich", "Mein Fach"], ["rueckblick", "Schuljahr"], ["direktion", "Direktion"],
+  ["musik", "Musik"], ["pinnwand", "Pinnwand"], ["ich", "Mein Fach"], ["rueckblick", "Schuljahr"], ["direktion", "Direktion"],
 ];
 
 export function App() {
@@ -136,6 +137,7 @@ export function App() {
           {seite === "spiele" && <Spiele tisch={tisch} tische={tische} />}
           {seite === "quiz" && <Quiz />}
           {seite === "lernen" && <Lernen />}
+          {seite === "musik" && <Musik />}
           {seite === "pinnwand" && <Pinnwand />}
           {seite === "ich" && <IchSeite />}
           {seite === "rueckblick" && <Rueckblick />}

@@ -83,8 +83,8 @@ async def _json_body(request: web.Request) -> dict:
 
 
 def baue_app(*, client_id: str, web_url: str, tausche_code, hole_nutzer, ist_mitglied, hole_bild,
-             stand, aktion, tisch, static_dir: str) -> web.Application:
-    """stand(uid) und tisch(uid) liefern JSON-Daten, aktion(uid, body) (async) ebenso."""
+             stand, aktion, tisch, musik, static_dir: str) -> web.Application:
+    """stand(uid), tisch(uid) und musik(uid) liefern JSON-Daten, aktion(uid, body) (async) ebenso."""
     anmeldung, tausch_takt = Anmeldung(hole_nutzer), Takt(time.monotonic)
     bilder: dict[str, tuple[bytes, str, float]] = {}
 
@@ -138,6 +138,9 @@ def baue_app(*, client_id: str, web_url: str, tausche_code, hole_nutzer, ist_mit
     async def hole_tisch(request):
         return web.json_response(tisch(await wer(request)))
 
+    async def hole_musik(request):
+        return web.json_response(musik(await wer(request)))
+
     async def tu_etwas(request):
         uid = await wer(request)
         return web.json_response(await aktion(uid, await _json_body(request)))
@@ -180,6 +183,7 @@ def baue_app(*, client_id: str, web_url: str, tausche_code, hole_nutzer, ist_mit
     app.router.add_post("/api/token", token)
     app.router.add_get("/api/stand", hole_stand)
     app.router.add_get("/api/tisch", hole_tisch)
+    app.router.add_get("/api/musik", hole_musik)
     app.router.add_post("/api/aktion", tu_etwas)
     app.router.add_get("/api/bild/{uid}", bild)
     app.router.add_route("*", "/api/{rest:.*}", unbekannt)

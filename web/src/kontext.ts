@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { Antwort, Stand } from "./typen";
 
-export type Seite = "heute" | "katze" | "spiele" | "quiz" | "lernen" | "pinnwand" | "ich" | "rueckblick" | "direktion";
+export type Seite = "heute" | "katze" | "spiele" | "quiz" | "lernen" | "pinnwand" | "musik" | "ich" | "rueckblick" | "direktion";
 
 export type Zimmer = {
   stand: Stand;

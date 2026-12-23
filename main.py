@@ -4,12 +4,13 @@ import logging
 import discord
 from discord.ext import commands
 
+import rollen
 import zustand
 from konfig import ROLLEN_MESSAGE_ID_ENV, SERVER_ID, TOKEN
 from rollen import lade_rollen_message_id
 
 COGS = ["xp", "coins", "quiz", "katze", "spass", "erinnerungen", "geburtstage",
-        "abwesenheit", "gemeinsam", "pinnwand", "lehrerzimmer", "moderation", "verwaltung", "kern"]
+        "abwesenheit", "gemeinsam", "pinnwand", "jukebox", "lehrerzimmer", "moderation", "verwaltung", "kern"]
 
 # Slash-Befehl -> Recht, ab dem Discord ihn im Menü zeigt. Geprüft wird trotzdem im Befehl.
 ADMIN_RECHTE = {
@@ -17,7 +18,7 @@ ADMIN_RECHTE = {
     "mute": "moderate_members", "unmute": "moderate_members",
     **dict.fromkeys(["verwarnungen_loeschen", "verbot_liste", "verbot_hinzufuegen", "verbot_loeschen",
                      "addxp", "removexp", "geburtstag_admin", "geburtstag_admin_loeschen",
-                     "rollenmenue", "rollenmessage", "export"], "administrator"),
+                     "rollenmenue", "rollenscan", "rollenmessage", "export"], "administrator"),
 }
 
 
@@ -52,6 +53,11 @@ class GaiaBot(commands.Bot):
         if self._angemeldet:  # on_ready kommt nach jedem Verbindungsabbruch wieder
             return
         self._angemeldet = True
+        if self.server:
+            try:
+                rollen.lege_bericht_ab(self.server)
+            except Exception:       # nur ein Bericht, daran darf der Start nicht scheitern
+                logging.exception("Rollen-Scan beim Start")
         server = [discord.Object(id=SERVER_ID)] if SERVER_ID else self.guilds
         for guild in server:
             try:

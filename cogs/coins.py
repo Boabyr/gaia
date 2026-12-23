@@ -2,6 +2,7 @@
 import discord
 from discord.ext import commands
 
+import rollen
 from fehler import GehtNicht
 from moodlecoins import add_moodlecoins, get_moodlecoins, spend_moodlecoins
 from shop import get_item, list_items
@@ -12,7 +13,7 @@ async def kaufe(member, artikel: str) -> str:
     item = get_item(artikel)
     if item is None:
         raise GehtNicht("❌ Diesen Artikel gibt es nicht. `!shop` zeigt das Angebot.")
-    rolle = discord.utils.get(member.guild.roles, name=item["name"])
+    rolle = rollen.finde(member.guild, item["name"])
     if rolle is None:
         raise GehtNicht(f"⚠️ Die Rolle **{item['name']}** gibt es am Server noch nicht. Du hast nichts bezahlt.")
     if rolle in member.roles:
