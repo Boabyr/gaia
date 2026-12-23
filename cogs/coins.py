@@ -2,8 +2,30 @@
 import discord
 from discord.ext import commands
 
+from fehler import GehtNicht
 from moodlecoins import add_moodlecoins, get_moodlecoins, spend_moodlecoins
 from shop import get_item, list_items
+
+
+async def kaufe(member, artikel: str) -> str:
+    """Kauft für dieses Mitglied; bezahlt wird nur, wenn die Rolle auch ankommt."""
+    item = get_item(artikel)
+    if item is None:
+        raise GehtNicht("❌ Diesen Artikel gibt es nicht. `!shop` zeigt das Angebot.")
+    rolle = discord.utils.get(member.guild.roles, name=item["name"])
+    if rolle is None:
+        raise GehtNicht(f"⚠️ Die Rolle **{item['name']}** gibt es am Server noch nicht. Du hast nichts bezahlt.")
+    if rolle in member.roles:
+        raise GehtNicht(f"✅ Die Rolle **{rolle.name}** hast du schon.")
+    if not spend_moodlecoins(member.id, item["price"]):
+        raise GehtNicht(f"❌ Das kostet {item['price']} MoodleCoins, du hast {get_moodlecoins(member.id)}.")
+    try:
+        await member.add_roles(rolle, reason="Im Shop gekauft")
+    except discord.HTTPException as e:
+        add_moodlecoins(member.id, item["price"])
+        print(f"⚠️ Shop: Rolle {rolle.name} nicht vergeben: {e}")
+        raise GehtNicht("⚠️ Ich darf diese Rolle nicht vergeben. Du hast nichts bezahlt.") from None
+    return f"✅ Du hast die Rolle **{rolle.name}** für {item['price']} MoodleCoins gekauft!"
 
 
 class Coins(commands.Cog):
@@ -29,28 +51,7 @@ class Coins(commands.Cog):
     @commands.guild_only()
     async def buy(self, ctx, artikel: str):
         """Kauft einen Artikel aus dem Shop."""
-        item = get_item(artikel)
-        if item is None:
-            await ctx.send("❌ Diesen Artikel gibt es nicht. `!shop` zeigt das Angebot.")
-            return
-        rolle = discord.utils.get(ctx.guild.roles, name=item["name"])
-        if rolle is None:
-            await ctx.send(f"⚠️ Die Rolle **{item['name']}** gibt es am Server noch nicht. Du hast nichts bezahlt.")
-            return
-        if rolle in ctx.author.roles:
-            await ctx.send(f"✅ Die Rolle **{rolle.name}** hast du schon.")
-            return
-        if not spend_moodlecoins(ctx.author.id, item["price"]):
-            await ctx.send(f"❌ Das kostet {item['price']} MoodleCoins, du hast {get_moodlecoins(ctx.author.id)}.")
-            return
-        try:
-            await ctx.author.add_roles(rolle, reason="Im Shop gekauft")
-        except discord.HTTPException as e:
-            add_moodlecoins(ctx.author.id, item["price"])
-            print(f"⚠️ Shop: Rolle {rolle.name} nicht vergeben: {e}")
-            await ctx.send("⚠️ Ich darf diese Rolle nicht vergeben. Du hast nichts bezahlt.")
-            return
-        await ctx.send(f"✅ Du hast die Rolle **{rolle.name}** für {item['price']} MoodleCoins gekauft!")
+        await ctx.send(await kaufe(ctx.author, artikel))
 
 
 async def setup(bot: commands.Bot):

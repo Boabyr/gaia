@@ -9,7 +9,7 @@ from konfig import ROLLEN_MESSAGE_ID_ENV, SERVER_ID, TOKEN
 from rollen import lade_rollen_message_id
 
 COGS = ["xp", "coins", "quiz", "katze", "spass", "erinnerungen", "geburtstage",
-        "abwesenheit", "gemeinsam", "pinnwand", "moderation", "verwaltung", "kern"]
+        "abwesenheit", "gemeinsam", "pinnwand", "lehrerzimmer", "moderation", "verwaltung", "kern"]
 
 # Slash-Befehl -> Recht, ab dem Discord ihn im Menü zeigt. Geprüft wird trotzdem im Befehl.
 ADMIN_RECHTE = {

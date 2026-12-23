@@ -280,41 +280,36 @@ async def cmd_feiertage_liste(ctx):
     await ctx.send(embed=embed)
 
 
-async def cmd_naechste_ereignisse(ctx, global_data: dict, tage: int = 7):
-    """Zeigt Geburtstage und Feiertage der nächsten X Tage."""
+def ereignisse(global_data: dict, tage: int) -> list[tuple[int, datetime, str, str]]:
+    """Kommende (Tage bis dahin, Datum, "geburtstag" | "feiertag", User-ID oder Name), nach Datum."""
     heute = jetzt()
-    ereignisse = []
-
-    # Geburtstage prüfen
-    for uid, datum in global_data.get("geburtstage", {}).items():
-        monat, tag = int(datum.split("-")[0]), int(datum.split("-")[1])
-        kandidat = naechster_geburtstag(monat, tag, heute)
-        delta = (kandidat.date() - heute.date()).days
-        if 0 <= delta <= tage:
-            member = ctx.guild.get_member(int(uid))
-            name = member.display_name if member else f"User {uid}"
-            ereignisse.append((delta, kandidat, "🎂", f"Geburtstag: **{name}**"))
-
-    # Feiertage prüfen
+    liste = []
+    for uid, datum in lade_geburtstage(global_data).items():
+        monat, tag = (int(teil) for teil in datum.split("-"))
+        liste.append((naechster_geburtstag(monat, tag, heute), "geburtstag", uid))
     for f in lade_feiertage():
         try:
-            kandidat = datetime(heute.year, f["month"], f["day"], tzinfo=TZ)
+            liste.append((naechster_geburtstag(f["month"], f["day"], heute), "feiertag", f["name"]))
         except ValueError:
             continue
-        if kandidat < heute.replace(hour=0, minute=0, second=0, microsecond=0):
-            kandidat = datetime(heute.year + 1, f["month"], f["day"], tzinfo=TZ)
-        delta = (kandidat.date() - heute.date()).days
-        if 0 <= delta <= tage:
-            ereignisse.append((delta, kandidat, "🗓️", f["name"]))
+    mit_abstand = [((wann.date() - heute.date()).days, wann, art, was) for wann, art, was in liste]
+    return sorted((e for e in mit_abstand if e[0] <= tage), key=lambda e: e[0])
 
-    if not ereignisse:
+
+async def cmd_naechste_ereignisse(ctx, global_data: dict, tage: int = 7):
+    """Zeigt Geburtstage und Feiertage der nächsten X Tage."""
+    kommend = ereignisse(global_data, tage)
+
+    if not kommend:
         await ctx.send(f"📭 Keine Ereignisse in den nächsten {tage} Tagen.")
         return
 
-    ereignisse.sort(key=lambda x: x[0])
-
     lines = []
-    for delta, datum, emoji, text in ereignisse:
+    for delta, datum, art, was in kommend:
+        emoji, text = "🗓️", was
+        if art == "geburtstag":
+            member = ctx.guild.get_member(int(was)) if ctx.guild else None
+            emoji, text = "🎂", f"Geburtstag: **{member.display_name if member else f'User {was}'}**"
         datum_str = datum.strftime("%d.%m.")
         if delta == 0:
             wann = "**heute**"

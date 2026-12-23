@@ -28,7 +28,7 @@ BEREICHE = {
     "xp_log": dict, "xp_tag": dict, "xp_verlauf": dict, "xp_cooldown": dict,
     "daily_bonus": dict, "quiz_stats": dict, "coins": dict, "katzen": dict,
     "lernzeit": dict, "fokus": dict, "fokus_bonus": dict, "wochenziel": dict, "schuljahr": dict,
-    "sprueche": list, "beitraege": dict, "treffen": lambda: {"naechste": 1, "liste": []},
+    "bestwerte": dict, "sprueche": list, "beitraege": dict, "treffen": lambda: {"naechste": 1, "liste": []},
     "advent_geoeffnet": dict, "advent_geloest": dict,
     "geburtstage": dict, "abwesenheiten": dict, "erinnerungen": dict,
     "verwarnungen": dict, "verbotsworte": list, "vorschlaege": list,

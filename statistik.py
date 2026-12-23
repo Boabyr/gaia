@@ -16,6 +16,7 @@ ARTEN = {
     "lernminuten": "Lernminuten",
     "quiz": "richtige Quizantworten",
     "treffen": "Zusagen zu Lerntreffen",
+    "spiele": "gespielte Runden",
     "sprueche": "gesammelte Sprüche",
     "pflege": "Mal die Katze gepflegt",
 }

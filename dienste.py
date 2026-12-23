@@ -14,6 +14,7 @@ import wochenziel
 from fehler import GehtNicht
 from moodlecoins import (COINS_QUIZ, COINS_TAGESBONUS, add_moodlecoins, get_moodlecoins,
                          spend_moodlecoins)
+from spiele.tische import menschen
 from utils import buche_quiz, finde_verbotswort
 from zeit import heute, jetzt
 from zustand import TAGESBONUS_XP, add_xp, darf_xp_bekommen, daten, speichern, tagesbonus
@@ -22,6 +23,8 @@ QUIZ_XP = 25
 COINS_FOKUS = 3          # für jede volle Fokuszeit ab 25 Minuten
 FOKUS_BONUS_AB = 25
 FOKUS_BONUS_MAX = 4      # so oft am Tag
+SPIEL_XP = 10            # für den ersten Sieg je Spiel und Tag
+COINS_SPIEL = 3
 
 KATZE_TEXT = {
     "fuettern": "hat gefressen und schnurrt zufrieden.",
@@ -203,3 +206,21 @@ def wochenziel_belohnen() -> tuple[str, list[str]]:
     if leute:
         speichern()
     return text, leute
+
+
+# ---- Spiele ----------------------------------------------------------------------------
+
+def spiel_zu_ende(tisch) -> None:
+    """Runde mitzählen; der erste Sieg je Spiel und Tag bringt XP und Coins."""
+    spiel = tisch.spiel
+    for uid in menschen(spiel.leute):
+        statistik.erfasse(uid, "spiele")
+    if tisch.art == "kopfrechnen":
+        rekorde = daten["bestwerte"].setdefault("kopfrechnen", {})
+        for uid in menschen(spiel.leute):
+            rekorde[uid] = max(rekorde.get(uid, 0), spiel.punkte[uid])
+    for uid in menschen(spiel.sieger):
+        if darf_xp_bekommen(uid, f"spiel:{tisch.art}"):
+            add_xp(uid, SPIEL_XP, "spiel")
+            add_moodlecoins(uid, COINS_SPIEL)
+    speichern()

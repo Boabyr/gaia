@@ -2,6 +2,10 @@
 import discord
 
 BEREICHE = {
+    "🏫 Lehrerzimmer": [
+        "`!lehrerzimmer`: fast alles von hier mit Oberfläche, dazu Spiele. Am besten mit `/` aufrufen.",
+        "Spiele: Letzte Stunde, Galgenmännchen, Stadt Land Fluss, Käsekästchen, Kopfrechnen",
+    ],
     "⭐ XP und Profil": [
         "`!xp`: deine XP und dein Level",
         "`!profil [@Mitglied]`: Profil mit XP, Coins und Serie",

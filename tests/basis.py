@@ -31,6 +31,7 @@ class Basis(unittest.IsolatedAsyncioTestCase):
     def ctx(self, uid=1, rollen=(), server_rollen=()):
         autor = MagicMock(id=uid, mention=f"<@{uid}>", bot=False, display_name="Test")
         autor.roles, autor.add_roles = list(rollen), AsyncMock()
+        autor.guild.roles = list(server_rollen)
         return MagicMock(author=autor, send=AsyncMock(), channel=MagicMock(id=5, send=AsyncMock()),
                          guild=MagicMock(roles=list(server_rollen)))
 
@@ -52,3 +53,18 @@ class Basis(unittest.IsolatedAsyncioTestCase):
         except GehtNicht as grund:
             await self.bot.get_cog("Kern").on_command_error(ctx, commands.CommandInvokeError(grund))
         return ctx.send.await_args.args[0] if ctx.send.await_args.args else None
+
+
+def mitglied(uid, name, admin=False, rollen=()):
+    m = MagicMock(id=uid, bot=False, display_name=name, mention=f"<@{uid}>")
+    m.roles, m.add_roles, m.remove_roles = list(rollen), AsyncMock(), AsyncMock()
+    m.guild_permissions = SimpleNamespace(administrator=admin, manage_messages=admin)
+    return m
+
+
+def server(*leute, rollen=()):
+    s = MagicMock(members=list(leute), roles=list(rollen))
+    s.get_member = lambda uid: next((m for m in leute if m.id == uid), None)
+    for m in leute:
+        m.guild = s
+    return s

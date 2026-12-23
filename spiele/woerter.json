@@ -1,0 +1,260 @@
+{
+ "Chemie": [
+  [
+   "Periodensystem",
+   "Alle Elemente auf einen Blick"
+  ],
+  [
+   "Erlenmeyerkolben",
+   "Unten breit, oben schmal"
+  ],
+  [
+   "Bunsenbrenner",
+   "Macht im Labor Feuer"
+  ],
+  [
+   "Katalysator",
+   "Beschleunigt, ohne verbraucht zu werden"
+  ],
+  [
+   "Indikator",
+   "Zeigt durch Farbe, was los ist"
+  ],
+  [
+   "Neutralisation",
+   "Säure trifft Base"
+  ],
+  [
+   "Edelgas",
+   "Reagiert fast nie"
+  ],
+  [
+   "Pipette",
+   "Für ganz kleine Mengen"
+  ],
+  [
+   "Molekül",
+   "Mindestens zwei Atome"
+  ],
+  [
+   "Destillation",
+   "Trennen durch Verdampfen"
+  ],
+  [
+   "Schutzbrille",
+   "Ohne sie kein Versuch"
+  ],
+  [
+   "Reagenzglas",
+   "Schmal, rund und schnell kaputt"
+  ]
+ ],
+ "Physik": [
+  [
+   "Schwerkraft",
+   "Hält uns am Boden"
+  ],
+  [
+   "Stromkreis",
+   "Nur geschlossen funktioniert er"
+  ],
+  [
+   "Lichtgeschwindigkeit",
+   "Schneller geht es nicht"
+  ],
+  [
+   "Hebelwirkung",
+   "Gebt mir einen festen Punkt"
+  ],
+  [
+   "Magnetfeld",
+   "Unsichtbar, aber der Kompass spürt es"
+  ],
+  [
+   "Pendel",
+   "Hin und her"
+  ],
+  [
+   "Reibung",
+   "Bremst alles"
+  ],
+  [
+   "Teleskop",
+   "Der Blick zu den Sternen"
+  ],
+  [
+   "Schallwelle",
+   "Braucht ein Medium"
+  ],
+  [
+   "Widerstand",
+   "Wird in Ohm gemessen"
+  ],
+  [
+   "Regenbogen",
+   "Licht, zerlegt in Farben"
+  ],
+  [
+   "Schwingung",
+   "Kommt immer wieder zurück"
+  ]
+ ],
+ "Mathematik": [
+  [
+   "Primzahl",
+   "Nur durch eins und sich selbst teilbar"
+  ],
+  [
+   "Pythagoras",
+   "Hatte es mit rechten Winkeln"
+  ],
+  [
+   "Hypotenuse",
+   "Liegt dem rechten Winkel gegenüber"
+  ],
+  [
+   "Bruchrechnen",
+   "Zähler und Nenner"
+  ],
+  [
+   "Geodreieck",
+   "Liegt in jeder Schultasche"
+  ],
+  [
+   "Wahrscheinlichkeit",
+   "Zwischen null und eins"
+  ],
+  [
+   "Parabel",
+   "Graph einer quadratischen Funktion"
+  ],
+  [
+   "Zirkel",
+   "Zieht Kreise"
+  ],
+  [
+   "Dreisatz",
+   "Drei Werte bekannt, einer gesucht"
+  ],
+  [
+   "Wurzelziehen",
+   "Klingt nach Zahnarzt"
+  ],
+  [
+   "Koordinatensystem",
+   "Zwei Achsen"
+  ],
+  [
+   "Gleichung",
+   "Links so viel wie rechts"
+  ]
+ ],
+ "Musik": [
+  [
+   "Notenschlüssel",
+   "Steht ganz am Anfang der Zeile"
+  ],
+  [
+   "Blockflöte",
+   "Der Einstieg für viele Kinder"
+  ],
+  [
+   "Dirigent",
+   "Gibt den Takt an"
+  ],
+  [
+   "Metronom",
+   "Tickt gnadenlos genau"
+  ],
+  [
+   "Tonleiter",
+   "Acht Stufen nach oben"
+  ],
+  [
+   "Kammerton",
+   "A mit 440 Hertz"
+  ],
+  [
+   "Oktave",
+   "Gleicher Ton, doppelt so hoch"
+  ],
+  [
+   "Schlagzeug",
+   "Der Schrecken der Nachbarn"
+  ],
+  [
+   "Zauberflöte",
+   "Oper mit Papageno"
+  ],
+  [
+   "Kanon",
+   "Alle singen dasselbe, nur nicht gleichzeitig"
+  ],
+  [
+   "Synkope",
+   "Betont, wo man es nicht erwartet"
+  ],
+  [
+   "Fortissimo",
+   "Sehr laut"
+  ]
+ ],
+ "Schulalltag": [
+  [
+   "Lehrerzimmer",
+   "Hier gibt es Kaffee"
+  ],
+  [
+   "Klassenbuch",
+   "Da steht alles drin"
+  ],
+  [
+   "Pausenaufsicht",
+   "Bei jedem Wetter"
+  ],
+  [
+   "Elternsprechtag",
+   "Ein langer Nachmittag"
+  ],
+  [
+   "Kopierer",
+   "Streikt immer vor der ersten Stunde"
+  ],
+  [
+   "Rotstift",
+   "Arbeitet meist am Wochenende"
+  ],
+  [
+   "Supplierstunde",
+   "Jemand fehlt, du springst ein"
+  ],
+  [
+   "Schularbeit",
+   "Ohne Schummelzettel, bitte"
+  ],
+  [
+   "Schummelzettel",
+   "Klein geschrieben, gut versteckt"
+  ],
+  [
+   "Wandertag",
+   "Gute Schuhe und zu viele Fragen"
+  ],
+  [
+   "Notenkonferenz",
+   "Kurz vor den Ferien"
+  ],
+  [
+   "Overheadprojektor",
+   "Vor dem Beamer war er der Star"
+  ],
+  [
+   "Sommerferien",
+   "Neun Wochen in Österreich"
+  ],
+  [
+   "Hausübung",
+   "Hat angeblich der Hund gefressen"
+  ]
+ ]
+}
