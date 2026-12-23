@@ -24,6 +24,21 @@ BEREICHE = {
         "`!arzt`: kranke Katze heilen (10 Coins)",
         "`!status`: wie es ihr geht",
     ],
+    "📚 Gemeinsam lernen": [
+        "`!treffen`: die nächsten Lerntreffen",
+        "`!treffen neu <Zeit> <Thema> | <Ort>`: eines ansetzen, zum Beispiel `15.01. 18:00`",
+        "`!treffen absagen <Nr>`: dein Treffen absagen",
+        "`!lernen [Minuten] [Fach]`, `!lernen stopp`: Fokuszeit, bringt XP und Coins",
+        "`!lernen rang [woche|monat|alltime]`: wer lernt am meisten?",
+        "`!wochenziel`: unser gemeinsames Ziel",
+        "Zu zweit im Sprachkanal zählt die Zeit automatisch.",
+    ],
+    "📌 Pinnwand": [
+        "`!spruch [@Mitglied]`: ein zufälliger Spruch",
+        "`!spruch neu @Mitglied <Text>`: einen aufhängen",
+        "`!spruch loeschen <Nr>`: einen abnehmen",
+        "⭐ unter eine Nachricht: Die besten kommen an die Pinnwand",
+    ],
     "🎄 Adventkalender": [
         "`!tuerchen`: das heutige Türchen öffnen (1. bis 24. Dezember)",
         "`!antwort <Text>`: Quiz-Türchen lösen",

@@ -2,12 +2,13 @@
 
 Eine Katze je Person liegt in daten["katzen"][uid]:
   start, fuettern {tag: anzahl}, kuscheln, spielen (ISO-Zeit oder None),
-  gesund (bool), event (str oder None), last_event_check (Tag)
+  name, fell (beide optional), gesund (bool), event (str oder None), last_event_check (Tag)
 Zeiten ohne Zeitzone (aus der ersten Version) gelten als UTC, so lief der Container.
 """
 import random
 from datetime import datetime, timedelta
 
+from fehler import GehtNicht
 from zeit import jetzt as wien_jetzt, nach_wien
 
 MAX_FUTTER = 3
@@ -15,6 +16,8 @@ PAUSE = {"kuscheln": timedelta(hours=2), "spielen": timedelta(hours=1)}
 COINS = {"fuettern": 5, "kuscheln": 3, "spielen": 4}
 BONUS_EVENT = {"kuscheln": "kuscheltag", "spielen": "bonus_spielen"}
 ARZT_KOSTEN = 10
+FELLE = ("grau", "rot", "schwarz", "weiss", "dreifarbig")
+NAME_MAX = 20
 
 # Tägliches Los; der Rest auf 1 ist ein ganz normaler Tag.
 EVENTS = [("bonus_spielen", 0.10), ("kuscheltag", 0.07), ("mürrisch", 0.05),
@@ -27,10 +30,6 @@ EVENT_TEXT = {
     "mürrisch": "Heute ist sie mürrisch und will nicht gestreichelt werden.",
     "schlaeft_frueh": "Heute geht sie schon um 20 Uhr schlafen.",
 }
-
-
-class KatzeWillNicht(Exception):
-    """Aktion geht gerade nicht; der Text erklärt, warum."""
 
 
 def neue_katze(jetzt: datetime) -> dict:
@@ -86,25 +85,36 @@ def pflege(katze: dict, aktion: str, jetzt: datetime | None = None) -> int:
     """Führt "fuettern", "kuscheln" oder "spielen" aus und gibt die verdienten Coins zurück."""
     jetzt = jetzt or wien_jetzt()
     if schlaeft(katze, jetzt):
-        raise KatzeWillNicht("😴 Deine Katze schläft gerade. Versuch es ab 6 Uhr wieder.")
+        raise GehtNicht("😴 Deine Katze schläft gerade. Versuch es ab 6 Uhr wieder.")
     if not katze["gesund"]:
-        raise KatzeWillNicht("🤒 Deine Katze ist krank. Geh mit `!arzt` zum Tierarzt.")
+        raise GehtNicht("🤒 Deine Katze ist krank. Geh mit `!arzt` zum Tierarzt.")
 
     if aktion == "fuettern":
         tag = jetzt.date().isoformat()
         if katze["fuettern"].get(tag, 0) >= MAX_FUTTER:
-            raise KatzeWillNicht("🐱 Deine Katze ist satt und will heute nichts mehr essen.")
+            raise GehtNicht("🐱 Deine Katze ist satt und will heute nichts mehr essen.")
         katze["fuettern"][tag] = katze["fuettern"].get(tag, 0) + 1
         return COINS[aktion]
 
     if aktion == "kuscheln" and katze["event"] == "mürrisch":
-        raise KatzeWillNicht("🐱 Deine Katze ist heute mürrisch und will nicht kuscheln.")
-    if katze.get(aktion):
-        frei_ab = nach_wien(datetime.fromisoformat(katze[aktion])) + PAUSE[aktion]
-        if jetzt < frei_ab:
-            raise KatzeWillNicht(f"🐱 Deine Katze braucht eine Pause. Ab {frei_ab:%H:%M} Uhr geht es wieder.")
+        raise GehtNicht("🐱 Deine Katze ist heute mürrisch und will nicht kuscheln.")
+    pause_bis = frei_ab(katze, aktion)
+    if pause_bis and jetzt < pause_bis:
+        raise GehtNicht(f"🐱 Deine Katze braucht eine Pause. Ab {pause_bis:%H:%M} Uhr geht es wieder.")
     katze[aktion] = jetzt.isoformat()
     return COINS[aktion] * (2 if katze["event"] == BONUS_EVENT[aktion] else 1)
+
+
+def frei_ab(katze: dict, aktion: str) -> datetime | None:
+    """Ende der Pause nach dem Streicheln oder Spielen."""
+    return nach_wien(datetime.fromisoformat(katze[aktion])) + PAUSE[aktion] if katze.get(aktion) else None
+
+
+def anpassen(katze: dict, name: str, fell: str) -> None:
+    if fell not in FELLE:
+        raise GehtNicht("⚠️ Diese Fellfarbe gibt es nicht.")
+    katze["name"] = " ".join(str(name or "").split())[:NAME_MAX]
+    katze["fell"] = fell
 
 
 def heile(katze: dict) -> None:

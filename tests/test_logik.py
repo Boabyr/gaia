@@ -13,6 +13,7 @@ import moodlecoins
 import quiz
 import verbotsworte
 import zustand
+from fehler import GehtNicht
 from zeit import TZ
 
 
@@ -99,13 +100,13 @@ class Katze(unittest.TestCase):
         k = self.neu()
         for _ in range(3):
             self.assertEqual(katze.pflege(k, "fuettern", self.MITTAG), 5)
-        with self.assertRaises(katze.KatzeWillNicht):
+        with self.assertRaises(GehtNicht):
             katze.pflege(k, "fuettern", self.MITTAG)
 
     def test_pause_beim_spielen(self):
         k = self.neu()
         katze.pflege(k, "spielen", self.MITTAG)
-        with self.assertRaises(katze.KatzeWillNicht):
+        with self.assertRaises(GehtNicht):
             katze.pflege(k, "spielen", self.MITTAG + timedelta(minutes=59))
         katze.pflege(k, "spielen", self.MITTAG + timedelta(minutes=60))
 
@@ -123,7 +124,7 @@ class Katze(unittest.TestCase):
         self.assertFalse(k["gesund"])
         morgen = self.MITTAG + timedelta(days=1)
         k = katze.hole(katzen, "1", morgen, lambda: 0.99)
-        with self.assertRaises(katze.KatzeWillNicht):
+        with self.assertRaises(GehtNicht):
             katze.pflege(k, "fuettern", morgen)
         katze.heile(k)
         katze.pflege(k, "fuettern", morgen)

@@ -4,12 +4,14 @@ from typing import Literal
 import discord
 from discord.ext import commands
 
+import dienste
+import zustand
 from konfig import level_rewards
-from moodlecoins import COINS_TAGESBONUS, add_moodlecoins, get_moodlecoins
+from moodlecoins import get_moodlecoins
 from utils import (get_level, get_profil_stats, get_title, titel_text, xp_summe,
                    zeitraum_grenzen)
 from zeit import jetzt, nach_wien
-from zustand import TAGESBONUS_XP, add_xp, daten, remove_xp, tagesbonus
+from zustand import add_xp, daten, remove_xp
 
 MEDAILLEN = {1: "🥇", 2: "🥈", 3: "🥉"}
 
@@ -25,11 +27,17 @@ class XP(commands.Cog):
 
     async def vergib(self, member, channel, menge: int, quelle: str) -> int:
         """Bucht XP und meldet einen Aufstieg. Gibt die tatsächlich gebuchten XP zurück."""
-        uid = str(member.id)
-        vorher = daten["user_xp"].get(uid, 0)
-        gebucht = add_xp(uid, menge, quelle)
-        await self._pruefe_aufstieg(member, channel, vorher, vorher + gebucht)
+        gebucht = add_xp(str(member.id), menge, quelle)
+        await self.melde_aufstiege(member.guild, channel, member)
         return gebucht
+
+    async def melde_aufstiege(self, guild, channel, member=None) -> None:
+        """Meldet alle offenen Aufstiege; ohne Kanal gibt es nur die Orden."""
+        offen, zustand.aufstiege[:] = list(zustand.aufstiege), []
+        for uid, vorher, nachher in offen:
+            wer = member if member and str(member.id) == uid else guild.get_member(int(uid))
+            if wer:
+                await self._pruefe_aufstieg(wer, channel, vorher, nachher)
 
     async def _pruefe_aufstieg(self, member, channel, vorher: int, nachher: int) -> None:
         alt, neu = get_level(vorher), get_level(nachher)
@@ -39,7 +47,8 @@ class XP(commands.Cog):
         orden = [name for level, name in level_rewards.items() if alt < level <= neu]
         if orden and await self._orden_verleihen(member, orden[-1]):
             text += f"\n🏅 Dafür gibt es einen Orden: **{orden[-1]}**"
-        await channel.send(text)
+        if channel:
+            await channel.send(text)
 
     async def _orden_verleihen(self, member, name: str) -> bool:
         rolle = discord.utils.get(member.guild.roles, name=name)
@@ -107,17 +116,7 @@ class XP(commands.Cog):
     @commands.hybrid_command(name="daily")
     async def daily(self, ctx):
         """Holt einmal am Tag XP und MoodleCoins ab."""
-        uid = str(ctx.author.id)
-        vorher = daten["user_xp"].get(uid, 0)
-        menge = tagesbonus(uid)
-        if not menge:
-            await ctx.send("⏳ Deinen Tagesbonus hast du heute schon. Morgen gibt es den nächsten.")
-            return
-        add_moodlecoins(uid, COINS_TAGESBONUS)
-        extra = f" ({menge - TAGESBONUS_XP} davon für deine Serie)" if menge > TAGESBONUS_XP else ""
-        await ctx.send(f"🎁 {ctx.author.mention}: **+{menge} XP**{extra} und **+{COINS_TAGESBONUS} MoodleCoins**!")
-        if ctx.guild:
-            await self._pruefe_aufstieg(ctx.author, ctx.channel, vorher, vorher + menge)
+        await ctx.send(dienste.tagesbonus_holen(str(ctx.author.id)))
 
     @commands.hybrid_command(name="addxp")
     @commands.has_permissions(administrator=True)

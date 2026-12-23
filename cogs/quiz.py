@@ -6,15 +6,13 @@ import discord
 from discord.ext import commands, tasks
 
 import adventkalender as advent
+import dienste
 import quiz
 from cogs.xp import MEDAILLEN, anzeigename
 from konfig import ADVENT_CHANNEL_ID
-from moodlecoins import COINS_QUIZ, add_moodlecoins
-from utils import buche_quiz, quiz_rangliste
+from utils import quiz_rangliste
 from zeit import TZ, heute
-from zustand import darf_xp_bekommen, daten, speichern
-
-QUIZ_XP = 25
+from zustand import daten
 
 
 class Quiz(commands.Cog):
@@ -57,58 +55,17 @@ class Quiz(commands.Cog):
     async def antwort(self, ctx, *, text: str):
         """Beantwortet die offene Quizfrage oder das Quiz-Türchen."""
         if quiz.ist_auswahl(ctx.channel.id, text.strip()):
-            await self._quiz_antwort(ctx, int(text))
+            richtig, meldung = dienste.quiz_antworten(str(ctx.author.id), ctx.channel.id, int(text))
+            await ctx.send(meldung if richtig else meldung + " Die Frage bleibt für die anderen offen.")
         else:
-            await self._advent_antwort(ctx, text)
-
-    async def _quiz_antwort(self, ctx, nummer: int):
-        uid = str(ctx.author.id)
-        ergebnis = quiz.antworte(ctx.channel.id, uid, nummer)
-        if ergebnis == "schon":
-            await ctx.send("⏳ Du hattest bei dieser Frage schon einen Versuch.")
-            return
-        buche_quiz(daten["quiz_stats"], uid, ergebnis == "richtig")
-        speichern()
-        if ergebnis == "falsch":
-            await ctx.send("❌ Leider falsch. Die Frage bleibt für die anderen offen.")
-            return
-        text = "✅ Richtig!"
-        if darf_xp_bekommen(uid, "quiz"):
-            add_moodlecoins(uid, COINS_QUIZ)
-            text += f" **+{QUIZ_XP} XP** und **+{COINS_QUIZ} MoodleCoins** für die erste richtige Antwort heute."
-            await ctx.send(text)
-            if ctx.guild:
-                await self.bot.get_cog("XP").vergib(ctx.author, ctx.channel, QUIZ_XP, "quiz")
-            return
-        await ctx.send(text)
+            await ctx.send(dienste.advent_antworten(str(ctx.author.id), text))
 
     # ---- Adventkalender ----------------------------------------------------------------
-
-    async def _advent_antwort(self, ctx, text: str):
-        ergebnis, coins = advent.beantworte(daten, str(ctx.author.id), heute(), text)
-        if ergebnis == "kein_quiz":
-            await ctx.send("⚠️ Hier ist gerade keine passende Frage offen. `!quiz` stellt eine neue.")
-        elif ergebnis == "falsch":
-            await ctx.send("❌ Leider falsch. Versuch es noch einmal!")
-        elif ergebnis == "schon":
-            await ctx.send("✅ Stimmt, aber dieses Türchen hast du heute schon gelöst.")
-        else:
-            stand = add_moodlecoins(ctx.author.id, coins)
-            await ctx.send(f"✅ Richtig! **+{coins} MoodleCoins** (Stand: {stand})")
 
     @commands.hybrid_command(aliases=["türchen"])
     async def tuerchen(self, ctx):
         """Öffnet das heutige Türchen im Adventkalender."""
-        inhalt = advent.tuerchen(heute())
-        if inhalt is None:
-            await ctx.send("🎄 Der Adventkalender ist vom 1. bis 24. Dezember offen.")
-            return
-        text = f"🎁 **Türchen {heute().day}**\n{inhalt['text']}"
-        coins = advent.oeffne(daten, str(ctx.author.id), heute())
-        if coins:
-            text += f"\n💰 **+{coins} MoodleCoins** (Stand: {add_moodlecoins(ctx.author.id, coins)})"
-        speichern()
-        await ctx.send(text)
+        await ctx.send(dienste.tuerchen_oeffnen(str(ctx.author.id)))
 
     @tasks.loop(time=uhrzeit(hour=8, tzinfo=TZ))
     async def advent_task(self):

@@ -12,7 +12,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from db import DB_DATEI, Datenspeicher
-from utils import (VERLAUF_AUFBEWAHRUNG_TAGE, buche_xp, deckel_anwenden,
+from utils import (VERLAUF_AUFBEWAHRUNG_TAGE, buche_xp, deckel_anwenden, get_level,
                    streak_zuschlag, verlauf_aufraeumen)
 from zeit import heute, jetzt
 
@@ -27,10 +27,15 @@ BEREICHE = {
     "user_xp": dict, "user_activity": dict, "last_seen": dict, "streaks": dict,
     "xp_log": dict, "xp_tag": dict, "xp_verlauf": dict, "xp_cooldown": dict,
     "daily_bonus": dict, "quiz_stats": dict, "coins": dict, "katzen": dict,
+    "lernzeit": dict, "fokus": dict, "fokus_bonus": dict, "wochenziel": dict, "schuljahr": dict,
+    "sprueche": list, "beitraege": dict, "treffen": lambda: {"naechste": 1, "liste": []},
     "advent_geoeffnet": dict, "advent_geloest": dict,
     "geburtstage": dict, "abwesenheiten": dict, "erinnerungen": dict,
     "verwarnungen": dict, "verbotsworte": list, "vorschlaege": list,
 }
+
+# (uid, XP vorher, XP nachher) je Levelaufstieg, bis ihn cogs/xp.py meldet
+aufstiege: list[tuple[str, int, int]] = []
 
 daten: dict = {name: typ() for name, typ in BEREICHE.items()}
 speicher: Datenspeicher | None = None
@@ -102,7 +107,10 @@ def add_xp(user_id: str, menge: int, quelle: str = "sonstiges") -> int:
     menge = deckel_anwenden(daten["xp_tag"], user_id, quelle, menge, tag)
     if menge <= 0:
         return 0
-    daten["user_xp"][user_id] = daten["user_xp"].get(user_id, 0) + menge
+    vorher = daten["user_xp"].get(user_id, 0)
+    daten["user_xp"][user_id] = vorher + menge
+    if get_level(vorher + menge) > get_level(vorher):
+        aufstiege.append((user_id, vorher, vorher + menge))
     buche_xp(daten["xp_verlauf"], user_id, tag, menge)
     speichern()
     return menge

@@ -9,7 +9,7 @@ from konfig import ROLLEN_MESSAGE_ID_ENV, SERVER_ID, TOKEN
 from rollen import lade_rollen_message_id
 
 COGS = ["xp", "coins", "quiz", "katze", "spass", "erinnerungen", "geburtstage",
-        "abwesenheit", "moderation", "verwaltung", "kern"]
+        "abwesenheit", "gemeinsam", "pinnwand", "moderation", "verwaltung", "kern"]
 
 # Slash-Befehl -> Recht, ab dem Discord ihn im Menü zeigt. Geprüft wird trotzdem im Befehl.
 ADMIN_RECHTE = {
@@ -30,6 +30,11 @@ class GaiaBot(commands.Bot):
                          allowed_mentions=discord.AllowedMentions(everyone=False, roles=False))
         self.rollen_message_id = None
         self._angemeldet = False
+
+    @property
+    def server(self):
+        """Der Server, um den es geht: SERVER_ID, sonst der erste."""
+        return self.get_guild(SERVER_ID) if SERVER_ID else next(iter(self.guilds), None)
 
     async def on_message(self, message):
         # cogs/kern.py ruft process_commands selbst auf, sonst liefe jeder Befehl doppelt

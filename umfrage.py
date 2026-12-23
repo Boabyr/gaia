@@ -16,22 +16,28 @@ async def cmd_umfrage(ctx, frage: str, optionen: list[str]):
         await ctx.send("⚠️ Maximal 10 Optionen pro Umfrage.")
         return
 
+    msg = await ctx.send(embed=umfrage_embed(frage, optionen, ctx.author.display_name))
+    await setze_reaktionen(msg, len(optionen))
+
+
+async def setze_reaktionen(msg, anzahl: int):
+    for emoji in ABSTIMMUNGS_EMOJIS[:anzahl]:
+        await msg.add_reaction(emoji)
+
+
+def umfrage_embed(frage: str, optionen: list[str], von: str) -> discord.Embed:
     beschreibung = "\n".join(
         f"{ABSTIMMUNGS_EMOJIS[i]} {opt}" for i, opt in enumerate(optionen)
     )
 
     embed = discord.Embed(
-        title=f"📊 {frage}",
+        title=f"📊 {frage}"[:256],
         description=beschreibung,
         color=discord.Color.dark_gold(),
         timestamp=datetime.now(timezone.utc)
     )
-    embed.set_footer(text=f"Umfrage von {ctx.author.display_name}")
-
-    msg = await ctx.send(embed=embed)
-
-    for i in range(len(optionen)):
-        await msg.add_reaction(ABSTIMMUNGS_EMOJIS[i])
+    embed.set_footer(text=f"Umfrage von {von}")
+    return embed
 
 
 # ---------------------------------------------------------------------------------------

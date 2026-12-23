@@ -43,7 +43,7 @@ XP_SCHWELLEN = [0, 15, 70, 200, 400, 700, 1100, 1600, 2300, 3100,
 STERN_XP = 25000
 
 # Höchstens so viele XP pro Tag und Quelle (Wiener Kalendertag). Quellen ohne Eintrag: ohne Deckel.
-TAGESDECKEL = {"chat": 100, "quiz": 25}
+TAGESDECKEL = {"chat": 100, "quiz": 25, "lernen": 60}
 
 
 def get_level(xp):

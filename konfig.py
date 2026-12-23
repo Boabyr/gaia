@@ -23,8 +23,20 @@ SERVER_ID = _id("SERVER_ID")  # leer: Slash-Befehle auf allen Servern des Bots a
 ADVENT_CHANNEL_ID = _id("ADVENT_CHANNEL_ID", 1437519122043895949)
 GREETINGS_CHANNEL_ID = _id("GREETINGS_CHANNEL_ID")  # Geburtstage, Feiertage, Rückkehr
 WELCOME_CHANNEL_ID = _id("WELCOME_CHANNEL_ID", GREETINGS_CHANNEL_ID)
+TREFFEN_CHANNEL_ID = _id("TREFFEN_CHANNEL_ID", GREETINGS_CHANNEL_ID)  # Lerntreffen, Umfragen, Wochenziel
+STARBOARD_CHANNEL_ID = _id("STARBOARD_CHANNEL_ID")  # beste Beiträge
+STARBOARD_STERNE = _id("STARBOARD_STERNE", 3)
+# Sprachkanäle, in denen Lernzeit zählt, mit Komma getrennt. Leer: alle außer dem AFK-Kanal.
+LERNKANAL_IDS = {int(teil) for teil in (os.getenv("LERNKANAL_IDS") or "").split(",") if teil.strip().isdigit()}
 MODLOG_CHANNEL_ID = _id("MODLOG_CHANNEL_ID")  # sonst der Textkanal #bot-log
 ROLLEN_MESSAGE_ID_ENV = os.getenv("ROLLEN_MESSAGE_ID")
+
+# Lehrerzimmer (Discord Activity). Der Webserver startet nur mit Client-ID und Secret.
+DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
+DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
+WEB_PORT = _id("WEB_PORT", 8083)
+WEB_STATIC = os.getenv("WEB_STATIC") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "web", "dist")
 
 # Rolle, die jedes neue Mitglied bekommt. Leer: keine.
 STARTROLLE = (os.getenv("STARTROLLE") or "").strip()

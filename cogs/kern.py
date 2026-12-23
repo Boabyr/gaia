@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 import discord
 from discord.ext import commands
 
+from fehler import GehtNicht
 from konfig import STARTROLLE, WELCOME_CHANNEL_ID, reaction_role_map
+import statistik
 from moderation import modlog
 from moodlecoins import COINS_NACHRICHT, add_moodlecoins
 from utils import (aktualisiere_streak, darf_basis_xp, finde_verbotswort, setze_cooldown,
@@ -63,6 +65,7 @@ class Kern(commands.Cog):
         uid, jetzt = str(message.author.id), datetime.now(timezone.utc)
         gesehen(uid)
         zaehle(uid, "messages")
+        statistik.erfasse(uid, "nachrichten")
 
         vorher = daten["streaks"].get(uid, {}).get("aktuell")
         streak = aktualisiere_streak(uid, daten, speichern)
@@ -84,6 +87,8 @@ class Kern(commands.Cog):
     async def on_command_completion(self, ctx):
         zaehle(str(ctx.author.id), "commands")
         speichern()
+        if ctx.guild:
+            await self.bot.get_cog("XP").melde_aufstiege(ctx.guild, ctx.channel, ctx.author)
 
     # ---- Beitritt und Rollen -----------------------------------------------------------
 
@@ -137,7 +142,11 @@ class Kern(commands.Cog):
     async def on_command_error(self, ctx, error):
         if isinstance(error, commands.CommandNotFound):
             return
-        if isinstance(error, commands.NoPrivateMessage):
+        ursache = getattr(error, "original", error)      # bei Slash-Befehlen doppelt verpackt
+        ursache = getattr(ursache, "original", ursache)
+        if isinstance(ursache, GehtNicht):
+            text = str(ursache)
+        elif isinstance(error, commands.NoPrivateMessage):
             text = "⚠️ Das geht nur am Server, nicht per Direktnachricht."
         elif isinstance(error, commands.CheckFailure):
             text = "⛔ Dafür fehlen dir die Rechte."
