@@ -1,111 +1,77 @@
-🎓 MoodleCoin Discord Bot
-Ein modularer Discord‑Bot für Lehramtsstudierende (Chemie, Physik, Mathematik, Musik), der Gamification mit Interaktivität verbindet. Features: Adventkalender, Shop‑System, Tamagotchi‑Katze, MoodleCoins als Währung.
+# 🌍 Gaia
 
-🚀 Features
-💰 MoodleCoins
-Coins werden für Nachrichten, Interaktionen und Events vergeben.
+Discord-Bot für Lehrer:innen und Lehramtsstudierende, die gemeinsam lernen und sich austauschen.
+Der technische Unterbau stammt vom Suffkoppbot (`Boabyr/discord-bots`).
 
-Coins können im Shop ausgegeben werden.
+## Was Gaia kann
 
-Befehle:
+Fast alle Befehle gehen mit `/` und mit `!`. `/hilfe` zeigt sie nach Bereichen.
 
-!coins → zeigt aktuellen Stand
+- **XP und Level:** Nachrichten und Quiz bringen XP, dazu Ranglisten, Profil und Tagesbonus (`!daily`).
+- **MoodleCoins:** Währung für Shop (`!shop`, `!buy`) und Tierarzt.
+- **Quiz:** Fragen aus Chemie, Physik, Mathematik, Musik und Pädagogik (`!quiz`, `!antwort`).
+- **Katze:** `!fuettern`, `!streicheln`, `!spielen`, `!arzt`, `!status`.
+- **Adventkalender:** 24 Türchen (`!tuerchen`), täglich um 8 Uhr auch im Advent-Kanal.
+- **Alltag:** Erinnerungen, Geburtstage, Feiertage, Abwesenheiten, Umfragen.
+- **Moderation:** Verwarnungen, Stummschalten, Verbotswörter, Protokoll, Fach-Rollen per Reaktion.
 
-Coins werden automatisch bei Aktionen verbucht
+XP und Coins gibt es für höchstens eine Nachricht pro Minute, Befehle zählen nicht.
 
-🛒 Shop
-Zentrales Modul shop.py mit Items und Preisen.
+## Einrichtung
 
-Befehle:
+Im [Discord-Entwicklerportal](https://discord.com/developers/applications) unter „Bot“ müssen
+**Message Content Intent** und **Server Members Intent** eingeschaltet sein. Der Bot braucht am
+Server die Rechte, Rollen zu verwalten, Nachrichten zu verwalten, Mitglieder im Timeout zu halten
+und das Audit-Log zu lesen. Seine Rolle muss über allen Rollen stehen, die er vergibt.
 
-!shop → zeigt alle Items
-
-!buy <item_key> → kauft ein Item (z. B. Rolle, Feature)
-
-🎄 Adventkalender
-Automatischer Adventkalender vom 1.–24. Dezember.
-
-Inhalte: Fun‑Facts, Quizfragen, Aktionen, Belohnungen.
-
-Befehle:
-
-!tuerchen → öffnet das heutige Türchen
-
-!antwort <Text> → beantwortet Quizfragen
-
-🐱 Tamagotchi (Katze)
-Pflegeaktionen mit Coins:
-
-!fuettern → füttert die Katze (max. 3× pro Tag)
-
-!streicheln → kuschelt mit der Katze (Cooldown 2h)
-
-!spielen → spielt mit der Katze (Cooldown 1h)
-
-!arzt → heilt die Katze, wenn sie krank ist (Kosten: 10 Coins)
-
-!status → zeigt Alter, Gesundheit und Eventstatus
-
-Lebenszyklus: Kitten → Jungkatze → Erwachsene → Senior
-
-Zufalls‑Events:
-
-Bonus‑Coins beim Spielen oder Kuscheln
-
-Mürrisch → keine Coins beim Streicheln
-
-Frühschlaf → Nachtruhe ab 20 Uhr
-
-Krankheit (5 % Chance pro Tag) → Arztbesuch nötig
-
-Selbstheilung (selten)
-
-📂 Projektstruktur
-Code
-main.py              # Bot-Start, automatisches Laden aller Cogs
-moodlecoins.py       # Coin-Logik (add, spend, get)
-shop.py              # Shop-Modul
-adventkalender.py    # Adventkalender-Cog
-tamagotchi.py        # Tamagotchi-Cog (Katze)
-data_tamagotchi.json # Speichert Zustände der Katze
-adventkalender.json  # Inhalte für den Adventkalender
-⚙️ Setup
-Repository klonen oder Dateien in ein Projekt legen.
-
-Abhängigkeiten installieren:
-
-bash
-pip install discord.py
-Discord‑Bot‑Token als Umgebungsvariable setzen:
-
-bash
-export DISCORD_TOKEN="DEIN_TOKEN"
-Bot starten:
-
-bash
+```bash
+pip install -r requirements.txt
+export DISCORD_TOKEN="DEIN_TOKEN"   # oder in eine Datei .env
 python main.py
-📜 Befehlsübersicht
-!coins → zeigt deinen MoodleCoin‑Stand
+```
 
-!shop → zeigt alle Shop‑Items
+Mit Docker (das Volume hält die Daten, ohne es sind sie nach einem Neubau weg):
 
-!buy <item> → kauft ein Item
+```bash
+docker build -t gaia .
+docker run -d --name gaia --restart unless-stopped --env-file .env -v gaia-daten:/data gaia
+```
 
-!tuerchen → öffnet das heutige Adventkalender‑Türchen
+### Umgebungsvariablen
 
-!antwort <Text> → beantwortet Quizfragen
+Nur `DISCORD_TOKEN` ist Pflicht.
 
-!fuettern → füttert deine Katze
+| Variable | Wofür |
+|---|---|
+| `SERVER_ID` | Slash-Befehle nur auf diesem Server anmelden (sonst auf allen) |
+| `GREETINGS_CHANNEL_ID` | Geburtstage, Feiertage, Rückkehr aus der Abwesenheit |
+| `WELCOME_CHANNEL_ID` | Begrüßung neuer Mitglieder (sonst wie `GREETINGS_CHANNEL_ID`) |
+| `ADVENT_CHANNEL_ID` | tägliches Türchen |
+| `MODLOG_CHANNEL_ID` | Moderationsprotokoll (sonst der Kanal `#bot-log`) |
+| `STARTROLLE` | Name der Rolle für neue Mitglieder |
+| `DATEN_ORDNER` | Ort der Datenbank (Standard: aktueller Ordner, im Container `/data`) |
 
-!streicheln → streichelt deine Katze
+### Rollen am Server
 
-!spielen → spielt mit deiner Katze
+Der Bot legt keine Rollen an. Diese Namen erwartet er, wenn du die Funktion nutzen willst:
 
-!arzt → bringt deine Katze zum Tierarzt
+- Fächer (`!rollenmenue`): Chemie, Physik, Mathematik, Musik
+- Shop: VIP, Event-Manager
+- Orden ab Level 10, 20, 30 und 40: Bronzene Kreide, Silberne Kreide, Goldene Kreide, Goldene Tafel
 
-!status → zeigt den Status deiner Katze
+Anpassen lässt sich das in `konfig.py` und `shop.py`.
 
-!hilfe → zeigt alle Befehle
+### Daten aus der ersten Version
 
-🎯 Ziel
-Der Bot soll die Studierenden-Community spielerisch motivieren, Wissen zu teilen, aktiv zu sein und Spaß zu haben – mit Coins, Events und einer virtuellen Katze als Begleiter.
+Liegen `data_moodlecoins.json` und `data_tamagotchi.json` beim ersten Start im Arbeitsordner oder im
+`DATEN_ORDNER`, übernimmt Gaia Coins und Katzen einmalig in die Datenbank `gaia.db`.
+
+## Aufbau
+
+- `main.py`: Start, Cogs, Slash-Befehle
+- `cogs/`: Discord-Seite der Funktionen
+- `katze.py`, `quiz.py`, `adventkalender.py`, …: Regeln ohne Discord
+- `zustand.py`, `db.py`: gemeinsamer Stand, gespeichert in SQLite
+- `quizfragen.json`, `adventkalender.json`, `sprueche.py`: Inhalte
+
+Tests: `python -m unittest`

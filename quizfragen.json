@@ -1,0 +1,516 @@
+{
+  "Chemie": [
+    {
+      "frage": "Welches Element hat das Symbol Na?",
+      "antworten": [
+        "Natrium",
+        "Stickstoff",
+        "Nickel",
+        "Neon"
+      ]
+    },
+    {
+      "frage": "Wie viele Protonen hat ein Kohlenstoffatom?",
+      "antworten": [
+        "6",
+        "12",
+        "8",
+        "14"
+      ]
+    },
+    {
+      "frage": "Welchen pH-Wert hat reines Wasser bei 25 °C?",
+      "antworten": [
+        "7",
+        "0",
+        "1",
+        "14"
+      ]
+    },
+    {
+      "frage": "Welches Gas entsteht, wenn Zink mit Salzsäure reagiert?",
+      "antworten": [
+        "Wasserstoff",
+        "Sauerstoff",
+        "Chlor",
+        "Kohlenstoffdioxid"
+      ]
+    },
+    {
+      "frage": "Wie heißt die Verbindung NaCl?",
+      "antworten": [
+        "Natriumchlorid",
+        "Natriumcarbonat",
+        "Natriumhydroxid",
+        "Natriumnitrat"
+      ]
+    },
+    {
+      "frage": "Welche Bindung liegt in einem Kochsalzkristall vor?",
+      "antworten": [
+        "Ionenbindung",
+        "Metallbindung",
+        "Unpolare Atombindung",
+        "Wasserstoffbrücken"
+      ]
+    },
+    {
+      "frage": "Welches Gas hat den größten Anteil an der Luft?",
+      "antworten": [
+        "Stickstoff",
+        "Sauerstoff",
+        "Argon",
+        "Kohlenstoffdioxid"
+      ]
+    },
+    {
+      "frage": "Wie lautet die Summenformel von Methan?",
+      "antworten": [
+        "CH₄",
+        "C₂H₆",
+        "CO₂",
+        "CH₃OH"
+      ]
+    },
+    {
+      "frage": "Was passiert bei einer Oxidation?",
+      "antworten": [
+        "Elektronen werden abgegeben",
+        "Elektronen werden aufgenommen",
+        "Protonen werden aufgenommen",
+        "Neutronen werden abgegeben"
+      ]
+    },
+    {
+      "frage": "Wie viele Teilchen enthält ein Mol ungefähr?",
+      "antworten": [
+        "6,022 · 10²³",
+        "3,14 · 10⁸",
+        "9,81 · 10²³",
+        "1,602 · 10¹⁹"
+      ]
+    },
+    {
+      "frage": "In welcher Gruppe des Periodensystems stehen die Edelgase?",
+      "antworten": [
+        "18",
+        "1",
+        "2",
+        "17"
+      ]
+    },
+    {
+      "frage": "Welche Farbe zeigt Phenolphthalein in einer verdünnten Lauge?",
+      "antworten": [
+        "Pink",
+        "Farblos",
+        "Gelb",
+        "Blau"
+      ]
+    }
+  ],
+  "Physik": [
+    {
+      "frage": "In welcher Einheit wird Kraft gemessen?",
+      "antworten": [
+        "Newton",
+        "Joule",
+        "Watt",
+        "Pascal"
+      ]
+    },
+    {
+      "frage": "Wie groß ist die Fallbeschleunigung in Mitteleuropa ungefähr?",
+      "antworten": [
+        "9,81 m/s²",
+        "8,91 m/s²",
+        "1,62 m/s²",
+        "98,1 m/s²"
+      ]
+    },
+    {
+      "frage": "Welche Formel beschreibt das ohmsche Gesetz?",
+      "antworten": [
+        "U = R · I",
+        "P = U · I",
+        "F = m · a",
+        "E = m · c²"
+      ]
+    },
+    {
+      "frage": "Wie schnell ist Licht im Vakuum ungefähr?",
+      "antworten": [
+        "300 000 km/s",
+        "150 000 km/s",
+        "340 m/s",
+        "3 000 km/s"
+      ]
+    },
+    {
+      "frage": "Welche Größe hat die Einheit Watt?",
+      "antworten": [
+        "Leistung",
+        "Energie",
+        "Spannung",
+        "Druck"
+      ]
+    },
+    {
+      "frage": "Welches Teilchen trägt eine negative Ladung?",
+      "antworten": [
+        "Elektron",
+        "Proton",
+        "Neutron",
+        "Photon"
+      ]
+    },
+    {
+      "frage": "Bei welcher Temperatur liegt der absolute Nullpunkt?",
+      "antworten": [
+        "−273,15 °C",
+        "0 °C",
+        "−100 °C",
+        "−373,15 °C"
+      ]
+    },
+    {
+      "frage": "Wie heißt die Brechung von weißem Licht in seine Farben?",
+      "antworten": [
+        "Dispersion",
+        "Reflexion",
+        "Absorption",
+        "Polarisation"
+      ]
+    },
+    {
+      "frage": "Wer formulierte die drei Grundgesetze der klassischen Mechanik?",
+      "antworten": [
+        "Isaac Newton",
+        "Albert Einstein",
+        "Galileo Galilei",
+        "Max Planck"
+      ]
+    },
+    {
+      "frage": "Was misst man mit einem Barometer?",
+      "antworten": [
+        "Luftdruck",
+        "Luftfeuchtigkeit",
+        "Temperatur",
+        "Windgeschwindigkeit"
+      ]
+    },
+    {
+      "frage": "Wie groß ist der Gesamtwiderstand von zwei gleichen Widerständen R in Parallelschaltung?",
+      "antworten": [
+        "R/2",
+        "2R",
+        "R",
+        "R²"
+      ]
+    },
+    {
+      "frage": "Was bleibt in einem abgeschlossenen System immer erhalten?",
+      "antworten": [
+        "Gesamtenergie",
+        "Bewegungsenergie",
+        "Temperatur",
+        "Geschwindigkeit"
+      ]
+    }
+  ],
+  "Mathematik": [
+    {
+      "frage": "Wie groß ist die Winkelsumme in einem ebenen Dreieck?",
+      "antworten": [
+        "180°",
+        "90°",
+        "270°",
+        "360°"
+      ]
+    },
+    {
+      "frage": "Was ist die Ableitung von x²?",
+      "antworten": [
+        "2x",
+        "x",
+        "x³/3",
+        "2"
+      ]
+    },
+    {
+      "frage": "Welche dieser Zahlen ist eine Primzahl?",
+      "antworten": [
+        "97",
+        "91",
+        "87",
+        "51"
+      ]
+    },
+    {
+      "frage": "Wie lautet der Satz des Pythagoras für Katheten a, b und Hypotenuse c?",
+      "antworten": [
+        "a² + b² = c²",
+        "a + b = c",
+        "a² − b² = c²",
+        "2a + 2b = c²"
+      ]
+    },
+    {
+      "frage": "Was ist der Logarithmus von 1000 zur Basis 10?",
+      "antworten": [
+        "3",
+        "10",
+        "100",
+        "4"
+      ]
+    },
+    {
+      "frage": "Wie viele Kanten hat ein Würfel?",
+      "antworten": [
+        "12",
+        "6",
+        "8",
+        "10"
+      ]
+    },
+    {
+      "frage": "Welche Zahl ist irrational?",
+      "antworten": [
+        "√2",
+        "0,75",
+        "1/3",
+        "√9"
+      ]
+    },
+    {
+      "frage": "Wie viele Diagonalen hat ein regelmäßiges Fünfeck?",
+      "antworten": [
+        "5",
+        "3",
+        "10",
+        "4"
+      ]
+    },
+    {
+      "frage": "Was ergibt 0! (null Fakultät)?",
+      "antworten": [
+        "1",
+        "0",
+        "nicht definiert",
+        "∞"
+      ]
+    },
+    {
+      "frage": "Wie groß ist die Wahrscheinlichkeit, mit zwei Würfeln einen Sechser-Pasch zu würfeln?",
+      "antworten": [
+        "1/36",
+        "1/6",
+        "1/12",
+        "2/6"
+      ]
+    },
+    {
+      "frage": "Was ist der Sinus von 90°?",
+      "antworten": [
+        "1",
+        "0",
+        "−1",
+        "1/2"
+      ]
+    },
+    {
+      "frage": "Wie heißt die Zahl, die in einer geordneten Liste genau in der Mitte steht?",
+      "antworten": [
+        "Median",
+        "Modus",
+        "Mittelwert",
+        "Varianz"
+      ]
+    }
+  ],
+  "Musik": [
+    {
+      "frage": "Wie viele Halbtöne hat eine Oktave?",
+      "antworten": [
+        "12",
+        "8",
+        "7",
+        "10"
+      ]
+    },
+    {
+      "frage": "Wie viele Linien hat ein Notensystem?",
+      "antworten": [
+        "5",
+        "4",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "frage": "Welche Vorzeichen hat G-Dur?",
+      "antworten": [
+        "ein Kreuz",
+        "ein B",
+        "zwei Kreuze",
+        "keine"
+      ]
+    },
+    {
+      "frage": "Was ist die Paralleltonart von C-Dur?",
+      "antworten": [
+        "a-Moll",
+        "c-Moll",
+        "e-Moll",
+        "d-Moll"
+      ]
+    },
+    {
+      "frage": "Wer komponierte die Oper „Die Zauberflöte“?",
+      "antworten": [
+        "Wolfgang Amadeus Mozart",
+        "Ludwig van Beethoven",
+        "Joseph Haydn",
+        "Franz Schubert"
+      ]
+    },
+    {
+      "frage": "Was bedeutet „piano“ als Lautstärkeangabe?",
+      "antworten": [
+        "leise",
+        "laut",
+        "schnell",
+        "langsam"
+      ]
+    },
+    {
+      "frage": "Welches Instrument gehört zu den Holzblasinstrumenten?",
+      "antworten": [
+        "Querflöte",
+        "Posaune",
+        "Trompete",
+        "Horn"
+      ]
+    },
+    {
+      "frage": "Wie viele Saiten hat eine Violine?",
+      "antworten": [
+        "4",
+        "5",
+        "6",
+        "3"
+      ]
+    },
+    {
+      "frage": "Welches Intervall liegt zwischen C und G (aufwärts)?",
+      "antworten": [
+        "Quinte",
+        "Quarte",
+        "Terz",
+        "Sexte"
+      ]
+    },
+    {
+      "frage": "Auf welche Frequenz ist der Kammerton a¹ international genormt?",
+      "antworten": [
+        "440 Hz",
+        "400 Hz",
+        "480 Hz",
+        "220 Hz"
+      ]
+    },
+    {
+      "frage": "Was bedeutet „accelerando“?",
+      "antworten": [
+        "schneller werden",
+        "langsamer werden",
+        "lauter werden",
+        "leiser werden"
+      ]
+    },
+    {
+      "frage": "Wie viele Viertelnoten passen in einen 3/4-Takt?",
+      "antworten": [
+        "3",
+        "4",
+        "2",
+        "6"
+      ]
+    }
+  ],
+  "Pädagogik": [
+    {
+      "frage": "Wessen Name ist mit der „Zone der nächsten Entwicklung“ verbunden?",
+      "antworten": [
+        "Lew Wygotski",
+        "Jean Piaget",
+        "Burrhus F. Skinner",
+        "Maria Montessori"
+      ]
+    },
+    {
+      "frage": "Wer beschrieb vier Stufen der kognitiven Entwicklung bei Kindern?",
+      "antworten": [
+        "Jean Piaget",
+        "Albert Bandura",
+        "Iwan Pawlow",
+        "John Dewey"
+      ]
+    },
+    {
+      "frage": "Was ist formative Leistungsbeurteilung?",
+      "antworten": [
+        "Rückmeldung während des Lernens",
+        "Note am Ende des Semesters",
+        "Aufnahmeprüfung",
+        "Vergleich mit dem Landesschnitt"
+      ]
+    },
+    {
+      "frage": "Von wem stammt der Satz „Hilf mir, es selbst zu tun“ als Leitgedanke der Pädagogik?",
+      "antworten": [
+        "Maria Montessori",
+        "Johann Heinrich Pestalozzi",
+        "Friedrich Fröbel",
+        "Rudolf Steiner"
+      ]
+    },
+    {
+      "frage": "Wofür steht „Scaffolding“ im Unterricht?",
+      "antworten": [
+        "Unterstützung, die schrittweise abgebaut wird",
+        "Sitzordnung im Halbkreis",
+        "Benotung nach Punkten",
+        "Freiarbeit ohne Anleitung"
+      ]
+    },
+    {
+      "frage": "Welche Methode führt am sichersten zu langfristigem Behalten?",
+      "antworten": [
+        "Verteiltes Wiederholen",
+        "Alles am Vorabend lernen",
+        "Text mehrfach markieren",
+        "Nur zuhören"
+      ]
+    },
+    {
+      "frage": "Wer beschrieb das Lernen am Modell?",
+      "antworten": [
+        "Albert Bandura",
+        "Jean Piaget",
+        "Sigmund Freud",
+        "Wilhelm Wundt"
+      ]
+    },
+    {
+      "frage": "Was bedeutet Binnendifferenzierung?",
+      "antworten": [
+        "Unterschiedliche Lernangebote innerhalb einer Klasse",
+        "Trennung nach Schultypen",
+        "Unterricht im Freien",
+        "Zwei Klassen zusammenlegen"
+      ]
+    }
+  ]
+}

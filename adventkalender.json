@@ -8,7 +8,7 @@
   "2": {
     "type": "action",
     "category": "Allgemein",
-    "text": "Aktion: Würfle mit !wuerfel und teile dein Ergebnis 🎲",
+    "text": "Aktion: Würfle mit !würfeln und teile dein Ergebnis 🎲",
     "reward": 3
   },
   "3": {
@@ -47,7 +47,12 @@
     "category": "Physik",
     "text": "Quiz: Welches physikalische Gesetz beschreibt die Flugbahn eines Schneeballs? (Antwort mit !antwort <Gesetz>)",
     "answer": "Wurfparabel",
-    "reward": 5
+    "reward": 5,
+    "alternativen": [
+      "Parabel",
+      "schiefer Wurf",
+      "schräger Wurf"
+    ]
   },
   "9": {
     "type": "action",
@@ -84,7 +89,10 @@
     "category": "Chemie",
     "text": "Quiz: Welches Element steckt in LEDs und sorgt für Weihnachtsbeleuchtung? (Antwort mit !antwort <Element>)",
     "answer": "Gallium",
-    "reward": 5
+    "reward": 5,
+    "alternativen": [
+      "Ga"
+    ]
   },
   "15": {
     "type": "action",
@@ -95,7 +103,7 @@
   "16": {
     "type": "fact",
     "category": "Mathe",
-    "text": "Mathe-Fact: Die Zahl 24 ist besonders – sie hat 8 Teiler und ist die kleinste Zahl mit genau 8 Teiler 🔢",
+    "text": "Mathe-Fact: Die Zahl 24 ist besonders – sie hat 8 Teiler und ist die kleinste Zahl mit genau 8 Teilern 🔢",
     "reward": 2
   },
   "17": {
@@ -144,7 +152,7 @@
   "24": {
     "type": "special",
     "category": "Allgemein",
-    "text": "🎅 Frohe Weihnachten! Heute gibt es ein großes Geschenk: Alle aktiven Nutzer erhalten 10 MoodleCoins!",
+    "text": "🎅 Frohe Weihnachten! Heute gibt es ein großes Geschenk: 10 MoodleCoins für alle, die das Türchen öffnen!",
     "reward": 10
   }
 }

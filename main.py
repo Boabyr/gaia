@@ -1,142 +1,74 @@
+"""Startpunkt von Gaia: Bot anlegen, Cogs laden, Slash-Befehle anmelden."""
+import logging
+
 import discord
 from discord.ext import commands
-import os
-import importlib
-import pkgutil
 
-# Shop importieren
-from shop import list_items, get_item
+import zustand
+from konfig import ROLLEN_MESSAGE_ID_ENV, SERVER_ID, TOKEN
+from rollen import lade_rollen_message_id
 
-# MoodleCoins-Logik importieren
-from moodlecoins import add_moodlecoins, get_moodlecoins, spend_moodlecoins
+COGS = ["xp", "coins", "quiz", "katze", "spass", "erinnerungen", "geburtstage",
+        "abwesenheit", "moderation", "verwaltung", "kern"]
 
-# Adventkalender-Cog importieren
-import adventkalender
+# Slash-Befehl -> Recht, ab dem Discord ihn im Menü zeigt. Geprüft wird trotzdem im Befehl.
+ADMIN_RECHTE = {
+    "warn": "kick_members", "verwarnungen": "kick_members",
+    "mute": "moderate_members", "unmute": "moderate_members",
+    **dict.fromkeys(["verwarnungen_loeschen", "verbot_liste", "verbot_hinzufuegen", "verbot_loeschen",
+                     "addxp", "removexp", "geburtstag_admin", "geburtstag_admin_loeschen",
+                     "rollenmenue", "rollenmessage", "export"], "administrator"),
+}
 
-# Bot-Setup
-intents = discord.Intents.default()
-intents.message_content = True   # wichtig, damit Nachrichten gelesen werden können
-intents.members = True           # wichtig für Rollenverwaltung
 
-bot = commands.Bot(command_prefix="!", intents=intents)
+class GaiaBot(commands.Bot):
+    def __init__(self):
+        intents = discord.Intents.default()
+        intents.message_content = True
+        intents.members = True
+        super().__init__(command_prefix="!", intents=intents, help_command=None,
+                         allowed_mentions=discord.AllowedMentions(everyone=False, roles=False))
+        self.rollen_message_id = None
+        self._angemeldet = False
 
-# -----------------------------
-# Events
-# -----------------------------
-
-@bot.event
-async def on_ready():
-    print(f"✅ Bot ist online als {bot.user}")
-
-@bot.event
-async def on_message(message):
-    if message.author.bot:
+    async def on_message(self, message):
+        # cogs/kern.py ruft process_commands selbst auf, sonst liefe jeder Befehl doppelt
         return
 
-    # Beispiel: Vergibt 1 MoodleCoin pro Nachricht
-    neuer_stand = add_moodlecoins(message.author.id, 1, reason="nachricht")
-    print(f"{message.author} hat jetzt {neuer_stand} MoodleCoins.")
+    async def setup_hook(self):
+        self.rollen_message_id = lade_rollen_message_id(zustand.daten, ROLLEN_MESSAGE_ID_ENV)
+        for name in COGS:
+            await self.load_extension(f"cogs.{name}")
+        for name, recht in ADMIN_RECHTE.items():
+            self.tree.get_command(name).default_permissions = discord.Permissions(**{recht: True})
 
-    # WICHTIG: damit Commands weiterhin funktionieren
-    await bot.process_commands(message)
+    async def on_ready(self):
+        print(f"✅ Gaia ist online als {self.user}")
+        if self._angemeldet:  # on_ready kommt nach jedem Verbindungsabbruch wieder
+            return
+        self._angemeldet = True
+        server = [discord.Object(id=SERVER_ID)] if SERVER_ID else self.guilds
+        for guild in server:
+            try:
+                self.tree.copy_global_to(guild=guild)
+                print(f"✅ {len(await self.tree.sync(guild=guild))} Slash-Befehle auf Server {guild.id}.")
+            except discord.HTTPException:
+                logging.exception("Slash-Befehle auf %s nicht angemeldet (!-Befehle gehen trotzdem)", guild.id)
 
-# -----------------------------
-# Commands
-# -----------------------------
+    async def close(self):
+        await super().close()
+        if zustand.speicher is not None:
+            zustand.speichern()
+            zustand.schliessen()
+            zustand.speicher = None
 
-@bot.command(name="coins")
-async def coins_command(ctx):
-    """Zeigt den aktuellen MoodleCoin-Stand des Users."""
-    stand = get_moodlecoins(ctx.author.id)
-    await ctx.send(f"💰 Du hast aktuell **{stand} MoodleCoins**.")
 
-@bot.command(name="buyrole")
-async def buyrole_command(ctx, role_name: str):
-    """Kauft eine Rolle mit MoodleCoins."""
-    cost = 50  # Beispielpreis
-    if spend_moodlecoins(ctx.author.id, cost, f"rolle:{role_name}"):
-        role = discord.utils.get(ctx.guild.roles, name=role_name)
-        if role:
-            await ctx.author.add_roles(role)
-            await ctx.send(f"✅ Du hast die Rolle **{role_name}** für {cost} MoodleCoins gekauft!")
-        else:
-            await ctx.send("❌ Diese Rolle existiert nicht.")
-    else:
-        await ctx.send("❌ Du hast nicht genug MoodleCoins.")
+def main():
+    if not TOKEN:
+        raise SystemExit("DISCORD_TOKEN fehlt. Siehe README, Abschnitt Einrichtung.")
+    zustand.starten()
+    GaiaBot().run(TOKEN, root_logger=True)
 
-@bot.command(name="buymusic")
-async def buymusic_command(ctx):
-    """Kauft Zugriff auf den Musikbot."""
-    cost = 30
-    if spend_moodlecoins(ctx.author.id, cost, "musikbot"):
-        await ctx.send("🎵 Du hast den Musikbot freigeschaltet!")
-        # Hier könnte ein Musikbot-Befehl oder Invite gestartet werden
-    else:
-        await ctx.send("❌ Nicht genug MoodleCoins.")
 
-@bot.command(name="hilfe")
-async def hilfe_command(ctx):
-    """Zeigt eine Übersicht aller Befehle."""
-    befehle = [
-        "!coins – zeigt deinen MoodleCoin-Stand",
-        "!buyrole <Rolle> – kauft eine Rolle (50 Coins)",
-        "!buymusic – schaltet den Musikbot frei (30 Coins)",
-        "!hilfe – zeigt diese Übersicht"
-    ]
-    await ctx.send("📜 **Verfügbare Befehle:**\n" + "\n".join(befehle))
-
-@bot.command(name="shop")
-async def shop_command(ctx):
-    """Zeigt alle verfügbaren Shop-Items."""
-    items = list_items()
-    msg = "🛒 **MoodleCoin-Shop**\n"
-    for key, item in items.items():
-        msg += f"- `{key}`: {item['name']} ({item['price']} Coins) – {item['description']}\n"
-    await ctx.send(msg)
-
-@bot.command(name="buy")
-async def buy_command(ctx, item_key: str):
-    """Kauft ein Item aus dem Shop."""
-    item = get_item(item_key)
-    if not item:
-        await ctx.send("❌ Dieses Item existiert nicht im Shop.")
-        return
-
-    if spend_moodlecoins(ctx.author.id, item["price"], f"kauf:{item_key}"):
-        if item["type"] == "role":
-            role = discord.utils.get(ctx.guild.roles, name=item["name"])
-            if role:
-                await ctx.author.add_roles(role)
-                await ctx.send(f"✅ Du hast die Rolle **{item['name']}** gekauft!")
-            else:
-                await ctx.send("⚠️ Rolle existiert nicht auf dem Server.")
-        else:
-            await ctx.send(f"✅ Du hast **{item['name']}** gekauft!")
-    else:
-        await ctx.send("❌ Nicht genug MoodleCoins.")
-
-# -----------------------------
-# Automatisches Laden aller Cogs
-# -----------------------------
-
-def load_all_cogs(bot, package="."):
-    """
-    Lädt alle Python-Dateien im Projekt als Cogs, wenn sie eine setup(bot)-Funktion enthalten.
-    """
-    for finder, name, ispkg in pkgutil.iter_modules([package]):
-        if name.endswith(".py"):
-            continue
-        try:
-            module = importlib.import_module(name)
-            if hasattr(module, "setup"):
-                module.setup(bot)
-                print(f"📦 Cog {name} geladen.")
-        except Exception as e:
-            print(f"⚠️ Fehler beim Laden von {name}: {e}")
-
-# -----------------------------
-# Start
-# -----------------------------
-
-TOKEN = os.getenv("DISCORD_TOKEN")  # Token aus Umgebungsvariable
-bot.run(TOKEN)
+if __name__ == "__main__":
+    main()

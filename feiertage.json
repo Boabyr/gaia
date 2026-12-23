@@ -1,0 +1,92 @@
+{
+  "neujahr": {
+    "month": 1,
+    "day": 1,
+    "name": "Neujahr",
+    "nachricht": "🎆 Ein gutes neues Jahr euch allen! Möge der Stapel zum Korrigieren klein bleiben."
+  },
+  "heilige_drei_koenige": {
+    "month": 1,
+    "day": 6,
+    "name": "Heilige Drei Könige",
+    "nachricht": "👑 Heilige Drei Könige! Die drei hatten weder Navi noch Stundenplan und kamen trotzdem an."
+  },
+  "staatsfeiertag": {
+    "month": 5,
+    "day": 1,
+    "name": "Staatsfeiertag",
+    "nachricht": "🔨 Staatsfeiertag! Am Tag der Arbeit darf die Arbeit heute liegen bleiben."
+  },
+  "christi_himmelfahrt": {
+    "easter_offset": 39,
+    "name": "Christi Himmelfahrt",
+    "nachricht": "☁️ Christi Himmelfahrt! Ein freier Donnerstag zum Durchatmen."
+  },
+  "pfingstsonntag": {
+    "easter_offset": 49,
+    "name": "Pfingstsonntag",
+    "nachricht": "🕊️ Frohe Pfingsten! Genießt die Pause."
+  },
+  "pfingstmontag": {
+    "easter_offset": 50,
+    "name": "Pfingstmontag",
+    "nachricht": "🕊️ Pfingstmontag! Noch ein freier Tag zum Lesen, Lernen oder Nichtstun."
+  },
+  "fronleichnam": {
+    "easter_offset": 60,
+    "name": "Fronleichnam",
+    "nachricht": "✝️ Fronleichnam! Ein freier Tag kurz vor dem Endspurt."
+  },
+  "maria_himmelfahrt": {
+    "month": 8,
+    "day": 15,
+    "name": "Mariä Himmelfahrt",
+    "nachricht": "🌸 Mariä Himmelfahrt! Mitten in den Ferien, also bitte keine Unterrichtsplanung."
+  },
+  "nationalfeiertag": {
+    "month": 10,
+    "day": 26,
+    "name": "Nationalfeiertag",
+    "nachricht": "🇦🇹 Schönen Nationalfeiertag! Wandertag ohne Entschuldigungszettel."
+  },
+  "allerheiligen": {
+    "month": 11,
+    "day": 1,
+    "name": "Allerheiligen",
+    "nachricht": "🕯️ Allerheiligen. Ein Tag, um an jene zu denken, die nicht mehr bei uns sind."
+  },
+  "maria_empfaengnis": {
+    "month": 12,
+    "day": 8,
+    "name": "Mariä Empfängnis",
+    "nachricht": "✨ Mariä Empfängnis! Zeit für Kekse, Tee und eine Pause."
+  },
+  "weihnachten": {
+    "month": 12,
+    "day": 25,
+    "name": "Weihnachten",
+    "nachricht": "🎄 Frohe Weihnachten! Erholt euch gut, die Hefte laufen nicht weg."
+  },
+  "stefanitag": {
+    "month": 12,
+    "day": 26,
+    "name": "Stefanitag",
+    "nachricht": "🎁 Schönen Stefanitag! Reste essen zählt heute als Vorbereitung."
+  },
+  "silvester": {
+    "month": 12,
+    "day": 31,
+    "name": "Silvester",
+    "nachricht": "🎆 Silvester! Danke für ein Jahr voller Austausch. Kommt gut hinüber!"
+  },
+  "ostersonntag": {
+    "easter_offset": 0,
+    "name": "Ostersonntag",
+    "nachricht": "🐣 Frohe Ostern! Viel Glück beim Suchen, egal ob Eier oder USB-Stick."
+  },
+  "ostermontag": {
+    "easter_offset": 1,
+    "name": "Ostermontag",
+    "nachricht": "🐰 Ostermontag! Noch ein freier Tag, genießt ihn."
+  }
+}
