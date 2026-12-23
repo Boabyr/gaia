@@ -34,6 +34,8 @@ ROLLEN_MESSAGE_ID_ENV = os.getenv("ROLLEN_MESSAGE_ID")
 # Lehrerzimmer (Discord Activity). Der Webserver startet nur mit Client-ID und Secret.
 DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
 DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
+# Öffentliche Adresse, z. B. https://gaia.example.at. Damit geht das Lehrerzimmer auch im Browser.
+WEB_URL = (os.getenv("WEB_URL") or "").strip().rstrip("/")
 WEB_PORT = _id("WEB_PORT", 8083)
 WEB_STATIC = os.getenv("WEB_STATIC") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "web", "dist")

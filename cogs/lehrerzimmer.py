@@ -51,6 +51,29 @@ def _zeitpunkt(wert) -> datetime | None:
         return None
 
 
+async def starte_activity(interaction: discord.Interaction) -> bool:
+    try:
+        await interaction.response.launch_activity()
+        return True
+    except discord.HTTPException as e:
+        log.warning("Lehrerzimmer: Discord startet die Activity nicht: %s", e)
+        return False
+
+
+class Eingang(discord.ui.View):
+    """Zwei Türen: In Discord geht nicht für alle, solange Discord die App nicht verifiziert hat."""
+
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(discord.ui.Button(label="Im Browser", url=konfig.WEB_URL))
+
+    @discord.ui.button(label="In Discord", style=discord.ButtonStyle.primary, custom_id="lehrerzimmer:discord")
+    async def in_discord(self, interaction: discord.Interaction, knopf: discord.ui.Button):
+        if not await starte_activity(interaction):
+            await interaction.response.send_message("⚠️ Das klappt gerade nicht. Nimm bitte die Tür im Browser.",
+                                                    ephemeral=True)
+
+
 class Lehrerzimmer(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
@@ -72,6 +95,8 @@ class Lehrerzimmer(commands.Cog):
             self._runner = web.AppRunner(self.baue_app(), access_log=None)
             await self._runner.setup()
             await web.TCPSite(self._runner, "0.0.0.0", konfig.WEB_PORT).start()
+            if konfig.WEB_URL:
+                self.bot.add_view(Eingang())       # Knöpfe überleben so einen Neustart
             print(f"✅ Lehrerzimmer: Webserver läuft auf Port {konfig.WEB_PORT}.")
         except Exception:
             log.exception("Lehrerzimmer: Webserver konnte nicht starten, der Bot läuft ohne ihn weiter")
@@ -86,7 +111,7 @@ class Lehrerzimmer(commands.Cog):
 
     def baue_app(self, **ersatz) -> web.Application:
         return webserver.baue_app(**{
-            "client_id": konfig.DISCORD_CLIENT_ID, "tausche_code": self._tausche_code,
+            "client_id": konfig.DISCORD_CLIENT_ID, "web_url": konfig.WEB_URL, "tausche_code": self._tausche_code,
             "hole_nutzer": self._hole_nutzer, "ist_mitglied": lambda uid: self._member(uid) is not None,
             "hole_bild": self._hole_bild, "stand": self.stand, "aktion": self.aktion,
             "tisch": lambda uid: {"tisch": self.tische.sicht(uid), "tische": self.tische.liste()},
@@ -95,20 +120,22 @@ class Lehrerzimmer(commands.Cog):
     @commands.hybrid_command(name="lehrerzimmer")
     async def lehrerzimmer(self, ctx):
         """Öffnet das Lehrerzimmer: Katze, Quiz, Spiele, Treffen und mehr."""
-        if ctx.interaction and self._runner:
-            try:
-                await ctx.interaction.response.launch_activity()
-                return
-            except discord.HTTPException as e:
-                log.warning("Lehrerzimmer: Start abgelehnt: %s", e)
-        await ctx.send("🏫 Ins Lehrerzimmer kommst du mit `/lehrerzimmer` oder über den Aktivitäten-Knopf "
-                       "im Sprachkanal." if self._runner else "🏫 Das Lehrerzimmer ist noch nicht eingerichtet.")
+        if not self._runner:
+            await ctx.send("🏫 Das Lehrerzimmer ist noch nicht eingerichtet.", ephemeral=True)
+        elif konfig.WEB_URL:
+            await ctx.send("🏫 Wo möchtest du das Lehrerzimmer öffnen?", view=Eingang(), ephemeral=True)
+        elif not (ctx.interaction and await starte_activity(ctx.interaction)):
+            await ctx.send("🏫 Ins Lehrerzimmer kommst du mit `/lehrerzimmer` oder über den "
+                           "Aktivitäten-Knopf im Sprachkanal.", ephemeral=True)
 
     # ---- Discord -----------------------------------------------------------------------
 
-    async def _tausche_code(self, code: str) -> str | None:
+    async def _tausche_code(self, code: str, rueckweg: str | None) -> str | None:
+        """rueckweg ist nur bei der Anmeldung im Browser gesetzt; Discord vergleicht ihn."""
         form = {"client_id": konfig.DISCORD_CLIENT_ID, "client_secret": konfig.DISCORD_CLIENT_SECRET,
                 "grant_type": "authorization_code", "code": code}
+        if rueckweg:
+            form["redirect_uri"] = rueckweg
         async with self._session.post(f"{DISCORD_API}/oauth2/token", data=form) as r:
             self._pruefe_last(r)
             if r.status != 200:
@@ -117,10 +144,16 @@ class Lehrerzimmer(commands.Cog):
             return (await r.json()).get("access_token")
 
     async def _hole_nutzer(self, token: str) -> str | None:
-        async with self._session.get(f"{DISCORD_API}/users/@me",
+        async with self._session.get(f"{DISCORD_API}/oauth2/@me",
                                      headers={"Authorization": f"Bearer {token}"}) as r:
             self._pruefe_last(r)
-            return str((await r.json())["id"]) if r.status == 200 else None
+            if r.status != 200:
+                return None
+            angaben = await r.json()
+        # Ein Zugang, den sich eine fremde App geholt hat, gilt hier nicht
+        if angaben["application"]["id"] != konfig.DISCORD_CLIENT_ID or "user" not in angaben:
+            return None
+        return angaben["user"]["id"]
 
     @staticmethod
     def _pruefe_last(antwort) -> None:
@@ -328,6 +361,8 @@ class Lehrerzimmer(commands.Cog):
         return dienste.fokus_starten(uid, minuten if isinstance(minuten, int) else 0, str(b.get("fach") or ""))
 
     async def tu_fokus_stopp(self, uid, b):
+        if uid not in daten["fokus"]:       # der Minutentakt war schneller
+            return "📖 Deine Fokuszeit ist schon gebucht."
         return dienste.fokus_beenden(uid)
 
     async def tu_treffen_neu(self, uid, b):

@@ -10,6 +10,7 @@ INTERVALL = 5       # Minuten zwischen zwei Blicken in die Sprachkanäle
 XP_JE_INTERVALL = 3
 MIN_FOKUS, MAX_FOKUS = 5, 120
 FACH_MAX = 30
+KULANZ = timedelta(seconds=15)
 
 
 def xp_fuer(minuten: int) -> int:
@@ -21,11 +22,12 @@ def buche(konten: dict, uid: str, minuten: int, tag: date) -> None:
     konto[tag.isoformat()] = konto.get(tag.isoformat(), 0) + minuten
 
 
-def summe(konto: dict, ab: date | None = None) -> int:
-    return sum(m for t, m in konto.items() if ab is None or t >= ab.isoformat())
+def summe(konto: dict, ab: str | None = None) -> int:
+    """Alle Minuten, auf Wunsch ab einem Tag (JJJJ-MM-TT)."""
+    return sum(m for t, m in konto.items() if ab is None or t >= ab)
 
 
-def rangliste(konten: dict, ab: date | None = None) -> list[tuple[str, int]]:
+def rangliste(konten: dict, ab: str | None = None) -> list[tuple[str, int]]:
     rang = [(uid, summe(konto, ab)) for uid, konto in konten.items()]
     return sorted((r for r in rang if r[1]), key=lambda r: -r[1])
 
@@ -48,9 +50,11 @@ def beende(fokus: dict, uid: str, jetzt: datetime) -> tuple[int, bool]:
     if uid not in fokus:
         raise GehtNicht("📖 Du hast gerade keine Fokuszeit laufen.")
     eintrag = fokus.pop(uid)
-    gelernt = int((jetzt - datetime.fromisoformat(eintrag["start"])).total_seconds() // 60)
-    gelernt = max(0, min(gelernt, eintrag["minuten"]))
-    return gelernt, gelernt == eintrag["minuten"]
+    # Die Uhr in der Web-App geht vielleicht ein paar Sekunden vor
+    if jetzt >= ende(eintrag) - KULANZ:
+        return eintrag["minuten"], True
+    gelernt = max(0, int((jetzt - datetime.fromisoformat(eintrag["start"])).total_seconds() // 60))
+    return gelernt, False
 
 
 def abgelaufen(fokus: dict, jetzt: datetime) -> list[str]:

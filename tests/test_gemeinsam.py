@@ -67,6 +67,10 @@ class Rechnen(Basis):
         self.assertEqual(self.daten["user_xp"]["1"], 60)
         dienste.buche_lernzeit("2", 5)
         self.assertEqual([u for u, _ in lernzeit.rangliste(self.daten["lernzeit"])], ["1", "2"])
+        self.assertEqual(lernzeit.rangliste(self.daten["lernzeit"], "2999-01-01"), [])
+        c = self.ctx()
+        await self.ruf("lernen rang", c)
+        self.assertIn("5 h", c.send.await_args.kwargs["embed"].description)
 
     async def test_wochenziel(self):
         d = {"wochenziel": {}}

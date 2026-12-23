@@ -5,3 +5,5 @@ __pycache__/
 /data.json
 /data_*.json
 heartbeat*
+node_modules/
+web/dist/

@@ -7,6 +7,13 @@ Der technische Unterbau stammt vom Suffkoppbot (`Boabyr/discord-bots`).
 
 Fast alle Befehle gehen mit `/` und mit `!`. `/hilfe` zeigt sie nach Bereichen.
 
+- **Lehrerzimmer (`/lehrerzimmer`):** Oberfläche in Discord für fast alles, was unten steht, dazu
+  Spiele, Schuljahresrückblick und die Katze am Fensterbrett.
+- **Spiele im Lehrerzimmer:** Letzte Stunde (Kartenspiel nach Art von UNO, auch gegen Computer),
+  Galgenmännchen, Stadt, Land, Fluss, Käsekästchen (auch gegen Computer) und Kopfrechnen.
+- **Gemeinsam lernen:** Lerntreffen mit Zusagen (`!treffen`), Fokuszeit und Lernzeit im Sprachkanal
+  (`!lernen`), ein gemeinsames Wochenziel (`!wochenziel`).
+- **Pinnwand:** Sprüche sammeln (`!spruch`), Beiträge mit genug ⭐ kommen von selbst dazu.
 - **XP und Level:** Nachrichten und Quiz bringen XP, dazu Ranglisten, Profil und Tagesbonus (`!daily`).
 - **MoodleCoins:** Währung für Shop (`!shop`, `!buy`) und Tierarzt.
 - **Quiz:** Fragen aus Chemie, Physik, Mathematik, Musik und Pädagogik (`!quiz`, `!antwort`).
@@ -48,6 +55,13 @@ Nur `DISCORD_TOKEN` ist Pflicht.
 | `WELCOME_CHANNEL_ID` | Begrüßung neuer Mitglieder (sonst wie `GREETINGS_CHANNEL_ID`) |
 | `ADVENT_CHANNEL_ID` | tägliches Türchen |
 | `MODLOG_CHANNEL_ID` | Moderationsprotokoll (sonst der Kanal `#bot-log`) |
+| `TREFFEN_CHANNEL_ID` | Lerntreffen, Umfragen, Wochenziel, Spieleinladungen (sonst wie `GREETINGS_CHANNEL_ID`) |
+| `STARBOARD_CHANNEL_ID` | Kanal für die besten Beiträge; ohne ihn bleibt das aus |
+| `STARBOARD_STERNE` | so viele ⭐ braucht ein Beitrag (Standard 3) |
+| `LERNKANAL_IDS` | Sprachkanäle, in denen Lernzeit zählt, mit Komma getrennt (sonst alle außer dem AFK-Kanal) |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | schalten das Lehrerzimmer ein, siehe [Anleitung](docs/lehrerzimmer-einrichten.md) |
+| `WEB_URL` | öffentliche Adresse, damit das Lehrerzimmer auch im Browser geht |
+| `WEB_PORT` | Port des Webservers (Standard 8083) |
 | `STARTROLLE` | Name der Rolle für neue Mitglieder |
 | `DATEN_ORDNER` | Ort der Datenbank (Standard: aktueller Ordner, im Container `/data`) |
 
@@ -71,7 +85,10 @@ Liegen `data_moodlecoins.json` und `data_tamagotchi.json` beim ersten Start im A
 - `main.py`: Start, Cogs, Slash-Befehle
 - `cogs/`: Discord-Seite der Funktionen
 - `katze.py`, `quiz.py`, `adventkalender.py`, …: Regeln ohne Discord
+- `dienste.py`: was Mitglieder tun können, einmal für Befehle und Lehrerzimmer
+- `webserver.py`, `cogs/lehrerzimmer.py`: Anmeldung und Schnittstelle, `web/`: die Web-App (Vite, React)
+- `spiele/`: Spielregeln und Tische
 - `zustand.py`, `db.py`: gemeinsamer Stand, gespeichert in SQLite
-- `quizfragen.json`, `adventkalender.json`, `sprueche.py`: Inhalte
+- `quizfragen.json`, `adventkalender.json`, `spiele/woerter.json`, `sprueche.py`: Inhalte
 
-Tests: `python -m unittest`
+Tests: `python -m unittest`. Web-App prüfen und bauen: `cd web && npm ci && npm run build`

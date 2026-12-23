@@ -37,7 +37,7 @@ def neue_katze(jetzt: datetime) -> dict:
             "gesund": True, "event": None}
 
 
-def hole(katzen: dict, uid: str, jetzt: datetime | None = None, zufall=random.random) -> dict:
+def hole(katzen: dict, uid: str, jetzt: datetime | None = None, zufall=lambda: random.random()) -> dict:
     """Katze der Person, legt sie bei Bedarf an und lost einmal am Tag das Ereignis aus."""
     jetzt = jetzt or wien_jetzt()
     katze = katzen.setdefault(uid, neue_katze(jetzt))

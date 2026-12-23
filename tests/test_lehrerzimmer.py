@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohttp.test_utils import TestClient, TestServer
 
+import dienste
 import quiz
 import webserver
 import zustand
@@ -39,7 +40,7 @@ class LehrerzimmerTest(Basis):
         self.cog: Lehrerzimmer = self.bot.get_cog("Lehrerzimmer")
         self.hole = AsyncMock(side_effect=lambda t: {"ada": "1", "ben": "2", "fremd": "3"}.get(t))
         self.tausche = AsyncMock(return_value="ada")
-        app = self.cog.baue_app(client_id="42", hole_nutzer=self.hole, static_dir=self.web.name,
+        app = self.cog.baue_app(client_id="42", web_url="https://gaia.test", hole_nutzer=self.hole, static_dir=self.web.name,
                                 tausche_code=self.tausche, hole_bild=AsyncMock(return_value=(b"bild", "image/png")))
         self.client = TestClient(TestServer(app))
         await self.client.start_server()
@@ -72,12 +73,34 @@ class LehrerzimmerTest(Basis):
             letzter = await status({"Authorization": f"Bearer x{i}"})
         self.assertEqual(letzter, 503)
         self.assertLessEqual(self.hole.await_count, webserver.ABFRAGEN_MAX)
-        self.assertEqual(await (await self.client.get("/api/konfig")).json(), {"client_id": "42"})
+        self.assertEqual(await (await self.client.get("/api/konfig")).json(), {"client_id": "42", "browser": True})
         r = await self.client.post("/api/token", json={"code": "abc"})
         self.assertEqual(await r.json(), {"access_token": "ada"})
-        self.assertEqual((await self.client.post("/api/token", json={"code": "../x"})).status, 400)
+        self.tausche.assert_awaited_with("abc", None)
+        r = await self.client.post("/api/token", json={"code": "abc", "rueckweg": "https://gaia.test/"})
+        self.tausche.assert_awaited_with("abc", "https://gaia.test/")
+        for schlecht in ({"code": "../x"}, {"code": "abc", "rueckweg": "https://boese.test/"}):
+            self.assertEqual((await self.client.post("/api/token", json=schlecht)).status, 400)
         self.hole.side_effect = webserver.DiscordUeberlastet
         self.assertEqual((await self.client.get("/api/stand", headers={"Authorization": "Bearer neu"})).status, 503)
+
+    async def test_zugang_einer_fremden_app_gilt_nicht(self):
+        antwort = MagicMock(status=200, json=AsyncMock(return_value={"application": {"id": "42"}, "user": {"id": "1"}}))
+        self.cog._session = MagicMock()
+        self.cog._session.get.return_value.__aenter__ = AsyncMock(return_value=antwort)
+        self.cog._session.close = AsyncMock()
+        for unsere, erwartet in (("42", "1"), ("43", None)):
+            with patch("konfig.DISCORD_CLIENT_ID", unsere):
+                self.assertEqual(await self.cog._hole_nutzer("t"), erwartet)
+
+    async def test_eingang(self):
+        c = self.ctx()
+        await self.ruf("lehrerzimmer", c)
+        self.assertIn("noch nicht", c.send.await_args.args[0])
+        self.cog._runner = MagicMock(cleanup=AsyncMock())
+        with patch("konfig.WEB_URL", "https://gaia.test"):
+            await self.ruf("lehrerzimmer", c)
+        self.assertEqual({k.label for k in c.send.await_args.kwargs["view"].children}, {"Im Browser", "In Discord"})
 
     async def test_dateien(self):
         for pfad, status, inhalt in (("/", 200, "<div id=root>"), ("/irgendwas", 200, "<div id=root>"),
@@ -90,7 +113,9 @@ class LehrerzimmerTest(Basis):
                 self.assertEqual(await r.text(), inhalt, pfad)
 
     async def test_stand_und_rechte(self):
+        dienste.buche_lernzeit("2", 30)
         s = self.cog.stand("2")
+        self.assertEqual(s["ranglisten"]["woche"], {"xp": [["2", 18]], "lernzeit": [["2", 30]]})
         json.dumps(s)
         self.assertIsNone(s["moderation"])
         self.assertEqual(s["namen"]["1"], "Ada")

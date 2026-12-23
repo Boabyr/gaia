@@ -82,7 +82,7 @@ async def _json_body(request: web.Request) -> dict:
     return body if isinstance(body, dict) else {}
 
 
-def baue_app(*, client_id: str, tausche_code, hole_nutzer, ist_mitglied, hole_bild,
+def baue_app(*, client_id: str, web_url: str, tausche_code, hole_nutzer, ist_mitglied, hole_bild,
              stand, aktion, tisch, static_dir: str) -> web.Application:
     """stand(uid) und tisch(uid) liefern JSON-Daten, aktion(uid, body) (async) ebenso."""
     anmeldung, tausch_takt = Anmeldung(hole_nutzer), Takt(time.monotonic)
@@ -117,14 +117,17 @@ def baue_app(*, client_id: str, tausche_code, hole_nutzer, ist_mitglied, hole_bi
         return uid
 
     async def konfig(request):
-        return web.json_response({"client_id": client_id})      # öffentlich, kein Geheimnis
+        return web.json_response({"client_id": client_id, "browser": bool(web_url)})   # öffentlich, kein Geheimnis
 
     async def token(request):
-        code = (await _json_body(request)).get("code")
+        body = await _json_body(request)
+        code, rueckweg = body.get("code"), body.get("rueckweg")
         if not isinstance(code, str) or not CODE_MUSTER.fullmatch(code):
             raise Abbruch(400, "Der Anmeldecode fehlt.")
+        if rueckweg is not None and rueckweg != f"{web_url}/":
+            raise Abbruch(400, "Diese Adresse ist nicht für die Anmeldung eingerichtet (WEB_URL).")
         tausch_takt.pruefe()
-        zugang = await tausche_code(code)
+        zugang = await tausche_code(code, rueckweg)
         if not zugang:
             raise Abbruch(502, "Die Anmeldung bei Discord hat nicht geklappt.")
         return web.json_response({"access_token": zugang})
