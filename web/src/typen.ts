@@ -78,7 +78,7 @@ export type Frage = { fach: string; frage: string; antworten: string[] };
 export type Antwort = { meldung?: string; stand?: Stand; tisch?: Tisch | null; frage?: Frage; richtig?: boolean; loesung?: number; musik?: MusikStand };
 
 // --- Spiele ------------------------------------------------------------------------------
-export type Spielart = "letzte_stunde" | "galgen" | "stadt_land_fluss" | "kaesekaestchen" | "kopfrechnen";
+export type Spielart = "letzte_stunde" | "schnapsen" | "dreierschnapsen" | "bauernschnapsen" | "galgen" | "stadt_land_fluss" | "kaesekaestchen" | "kopfrechnen";
 export type TischKurz = { nr: number; art: Spielart; leute: string[]; laeuft: boolean; platz: boolean };
 export type Tisch = {
   nr: number; art: Spielart; gastgeber: string; leute: string[]; computer: number; min: number; max: number;
@@ -91,6 +91,17 @@ export type LetzteStundeSicht = SpielBasis & {
   dran: string | null; rest: number; hand: string[]; spielbar: string[]; gezogen: string | null;
   karten: Record<string, number>; oben: string; fach: Fachfarbe; richtung: 1 | -1; vergessen: string | null;
   stapel: number; gelegt: number;
+};
+export type Schnapsfarbe = "eichel" | "laub" | "herz" | "schelle";
+export type SchnapsSicht = SpielBasis & {
+  dran: string | null; rest: number; phase: "trumpf" | "ansage" | "talon" | "spiel" | "abrechnung"; ziel: number;
+  trumpf: Schnapsfarbe | null; hand: string[]; spielbar: string[]; druecken?: boolean;
+  moeglich: { art: string; text: string; erklaert?: string; farbe?: Schnapsfarbe | ""; was?: string }[];
+  stich: [wer: string, karte: string][]; letzter: { karten: [wer: string, karte: string][]; sieger: string } | null;
+  stiche: Record<string, number>; augen: number | null; punkte: Record<string, number>;
+  spieler: string | null; ansage: string; kontra: string; gebote?: Record<string, string>;
+  ergebnis: { grund: string; wert: number; sieger: string[] } | null; bereit: string[];
+  talon: number; offen: string | null; zugedreht: string | null; partner: string | null; setzt_aus: string | null;
 };
 export type KaeseSicht = SpielBasis & {
   dran: string | null; rest: number; seite: number; striche: Record<string, string>;

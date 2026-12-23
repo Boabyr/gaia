@@ -194,7 +194,8 @@ class TischeTest(unittest.TestCase):
     def test_alle_spiele_starten(self):
         for art, regeln in SPIELE.items():
             self.t.neu("a", art)
-            self.t.tritt_bei("b", self.t.von("a").nr)
+            for wer in "bcd"[:max(1, regeln.MIN - 1)]:
+                self.t.tritt_bei(wer, self.t.von("a").nr)
             self.t.starte("a", {})
             self.assertTrue(self.t.sicht("a")["laeuft"], art)
 

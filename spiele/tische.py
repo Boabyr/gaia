@@ -10,10 +10,12 @@ from spiele.grundlage import COMPUTER, Spiel, ist_computer
 from spiele.kaesekaestchen import Kaesekaestchen
 from spiele.kopfrechnen import Kopfrechnen
 from spiele.letzte_stunde import LetzteStunde
+from spiele.schnapsen import Bauernschnapsen, Dreierschnapsen, Schnapsen
 from spiele.stadt_land_fluss import StadtLandFluss
 
 SPIELE: dict[str, type[Spiel]] = {s.KUERZEL: s for s in
-                                  (LetzteStunde, Galgen, StadtLandFluss, Kaesekaestchen, Kopfrechnen)}
+                                  (LetzteStunde, Schnapsen, Dreierschnapsen, Bauernschnapsen, Galgen,
+                                   StadtLandFluss, Kaesekaestchen, Kopfrechnen)}
 WEG_NACH = 12           # Sekunden ohne Abfrage: gilt als nicht da
 RAUS_NACH = 90          # und danach wird der Platz frei
 OPTIONEN = ("fach", "wort", "hinweis")
@@ -120,7 +122,8 @@ class Tische:
         t = self._als_gastgeber(uid)
         plaetze = t.plaetze()
         if len(plaetze) < t.regeln.MIN:
-            raise GehtNicht("Allein geht das nicht. Hol jemanden dazu"
+            raise GehtNicht(("Allein geht das nicht." if len(plaetze) == 1 else f"Hier braucht es {t.regeln.MIN} am Tisch.")
+                            + " Hol jemanden dazu"
                             + (" oder nimm einen Computer." if t.regeln.MIT_COMPUTER else "."))
         t.spiel = t.regeln(plaetze, self.uhr(), {**{k: optionen.get(k) for k in OPTIONEN}, "steller": uid})
         t.gewertet = False

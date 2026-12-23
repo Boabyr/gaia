@@ -1,13 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { useZimmer } from "../kontext";
 import { Feld, Heft, Knopf, Person } from "../teile";
-import type { GalgenSicht, KaeseSicht, LetzteStundeSicht, RechnenSicht, SlfSicht, SpielBasis, Spielart, Tisch, TischKurz } from "../typen";
+import type { GalgenSicht, KaeseSicht, LetzteStundeSicht, RechnenSicht, SchnapsSicht, SlfSicht, SpielBasis, Spielart, Tisch, TischKurz } from "../typen";
 import { Galgen } from "./Galgen";
 import { Kaesekaestchen } from "./Kaesekaestchen";
 import { Karte } from "./Karte";
 import { Kopfrechnen } from "./Kopfrechnen";
 import { LetzteStunde } from "./LetzteStunde";
+import { Schnapsen } from "./Schnapsen";
+import { Schnapskarte } from "./Schnapskarte";
 import { StadtLandFluss } from "./StadtLandFluss";
+
+const faecher = (...karten: string[]) => <span className="faecherbild">{karten.map((k) => <Schnapskarte key={k} karte={k} />)}</span>;
+const GRUNDREGELN = [
+  "Ass 11, Zehner 10, König 4, Ober 3, Unter 2. Wer zuerst 66 Augen hat, gewinnt das Blatt, das passiert von selbst.",
+  "König und Ober einer Farbe bringen angesagt 20 Augen, in Trumpf 40. Sie zählen, sobald du einen Stich hast.",
+];
+const REIZEN = [
+  "Vorhand sieht drei Karten und wählt den Trumpf. Danach darf jede Person etwas Höheres ansagen, vom Bettler bis zum Herrenschnapser. Was es gibt, steht mit Erklärung auf den Knöpfen.",
+  "Farbe bekennen, sonst Trumpf, und immer stechen, wenn es geht.",
+  "Kontra verdoppelt. Es geht bis zum Ende des ersten Stichs, Rekontra bis zum zweiten, Subkontra bis zum dritten.",
+];
 
 const ANGEBOT: Record<Spielart, { text: string; bild: ReactNode; regeln: string[] }> = {
   letzte_stunde: {
@@ -20,6 +33,30 @@ const ANGEBOT: Record<Spielart, { text: string; bild: ReactNode; regeln: string[
       "Vertretung passt immer, du bestimmst das Fach.",
       "Mit der vorletzten Karte sagst du „Letzte Stunde!“ an. Vergisst du es und jemand erwischt dich, ziehst du zwei.",
     ],
+  },
+  schnapsen: {
+    text: "Der Klassiker zu zweit, mit Doppeldeutschen aus der Schule. Ein Bummerl geht auf sieben Punkte.",
+    bild: faecher("eichel-O", "laub-A", "schelle-U"),
+    regeln: [
+      ...GRUNDREGELN,
+      "Solange der Talon offen ist, darfst du alles legen und ziehst nach jedem Stich nach. Danach gilt: Farbe bekennen und stechen, wenn es geht.",
+      "Beim Ausspielen kannst du den Trumpf-Unter gegen die offene Karte tauschen oder zudrehen. Schaffst du nach dem Zudrehen die 66 nicht, bekommt die andere Seite zwei oder drei Punkte.",
+      "Ein Punkt pro Blatt, zwei gegen weniger als 33 Augen, drei gegen keinen Stich. Ohne 66 zählt der letzte Stich.",
+    ],
+  },
+  dreierschnapsen: {
+    text: "Eine Person spielt gegen die anderen zwei. Mit Talon, Ansagen und Kontra, ein Bummerl geht auf 24.",
+    bild: faecher("schelle-K", "herz-U", "eichel-A"),
+    regeln: [
+      ...GRUNDREGELN, ...REIZEN,
+      "Wer spielt, tauscht zwei Karten mit dem Talon oder spielt ohne ihn für einen Punkt mehr.",
+      "Verliert die Person, die spielt, bekommen beide anderen die Punkte.",
+    ],
+  },
+  bauernschnapsen: {
+    text: "Zu viert in zwei Teams, wer sich gegenübersitzt, spielt zusammen. Ein Bummerl geht auf 24.",
+    bild: faecher("laub-K", "herz-O", "schelle-A"),
+    regeln: [...GRUNDREGELN, ...REIZEN, "Beim Schnapser und beim Gang zählen nur die eigenen Stiche, auch der Partner darf nicht stechen. Beim Bettler setzt der Partner aus."],
   },
   galgen: {
     text: "Gemeinsam ein Wort erraten. Oder du denkst dir eines aus und lässt die anderen raten.",
@@ -75,7 +112,7 @@ function Auswahl({ tische }: { tische: TischKurz[] }) {
           return (
             <li key={art} className={art}>
               <div className="spielbild" aria-hidden>{ANGEBOT[art].bild}</div>
-              <div><h2>{titel}</h2><p>{ANGEBOT[art].text}</p><small>{min === 1 ? "Allein oder" : `${min}`} bis {max} Personen</small></div>
+              <div><h2>{titel}</h2><p>{ANGEBOT[art].text}</p><small>{min === max ? min : `${min === 1 ? "Allein oder" : min} bis ${max}`} Personen</small></div>
               <Knopf tu={() => tu("tisch_neu", { art })}>Tisch aufmachen</Knopf>
             </li>
           );
@@ -92,7 +129,7 @@ function AmTisch({ tisch: t }: { tisch: Tisch }) {
   const zuschauer = t.laeuft && !s!.leute.includes(ich.uid);
   const titel = spiele.regeln[t.art].name;
   return (
-    <div className={`tisch ${t.art}`}>
+    <div className={`tisch ${t.art}${t.art.endsWith("schnapsen") ? " schnapstisch" : ""}`}>
       <header>
         <h1>{titel}</h1>
         {zuschauer && <p>Du schaust zu. In der nächsten Runde bist du dabei.</p>}
@@ -101,6 +138,7 @@ function AmTisch({ tisch: t }: { tisch: Tisch }) {
       {s && !t.laeuft && <p className="ergebnis">{ergebnis(t.art, s, ich.uid, name)}</p>}
       {s && <div className="spielfeld">
         {t.art === "letzte_stunde" && <LetzteStunde s={s as LetzteStundeSicht} />}
+        {t.art.endsWith("schnapsen") && <Schnapsen s={s as SchnapsSicht} />}
         {t.art === "galgen" && <Galgen s={s as GalgenSicht} />}
         {t.art === "stadt_land_fluss" && <StadtLandFluss s={s as SlfSicht} />}
         {t.art === "kaesekaestchen" && <Kaesekaestchen s={s as KaeseSicht} />}
@@ -130,6 +168,7 @@ function ergebnis(art: Spielart, s: SpielBasis, ich: string, name: (u: string) =
   }
   if (!sieger.length) return "Diesmal hat niemand gewonnen.";
   if (sieger.length === 1) return sieger[0] === ich ? "Du hast gewonnen!" : `${name(sieger[0])} hat gewonnen.`;
+  if (art.endsWith("schnapsen")) return sieger.includes(ich) ? `Gewonnen, zusammen mit ${sieger.filter((u) => u !== ich).map(name).join(" und ")}!` : `${sieger.map(name).join(" und ")} haben gewonnen.`;
   return `Unentschieden zwischen ${sieger.map((u) => (u === ich ? "dir" : name(u))).join(" und ")}.`;
 }
 

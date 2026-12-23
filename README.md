@@ -10,7 +10,8 @@ Fast alle Befehle gehen mit `/` und mit `!`. `/hilfe` zeigt sie nach Bereichen.
 - **Lehrerzimmer (`/lehrerzimmer`):** Oberfläche in Discord für fast alles, was unten steht, dazu
   Spiele, Schuljahresrückblick und die Katze am Fensterbrett.
 - **Spiele im Lehrerzimmer:** Letzte Stunde (Kartenspiel nach Art von UNO, auch gegen Computer),
-  Galgenmännchen, Stadt, Land, Fluss, Käsekästchen (auch gegen Computer) und Kopfrechnen.
+  Schnapsen zu zweit, Dreierschnapsen und Bauernschnapsen (Doppeldeutsche mit Schulmotiven, Computer
+  füllen leere Plätze), Galgenmännchen, Stadt, Land, Fluss, Käsekästchen (auch gegen Computer) und Kopfrechnen.
 - **Gemeinsam lernen:** Lerntreffen mit Zusagen (`!treffen`), Fokuszeit und Lernzeit im Sprachkanal
   (`!lernen`), ein gemeinsames Wochenziel (`!wochenziel`).
 - **Musik (`!musik`):** Stücke von YouTube im Sprachkanal, mit gemeinsamer Warteschlange, Abstimmung und

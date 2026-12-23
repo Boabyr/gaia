@@ -77,7 +77,7 @@ export function Karte({ karte, wunsch }: { karte: string; wunsch?: Fachfarbe }) 
 }
 
 /** Rückseite: Die Schulkatze verschläft die letzte Stunde. */
-export function Rueckseite() {
+export function Rueckseite({ text = "Letzte Stunde" }: { text?: string }) {
   return (
     <svg className="karte" viewBox="0 0 100 150" aria-hidden>
       <rect width="100" height="150" rx="9" fill={PAPIER} />
@@ -85,7 +85,7 @@ export function Rueckseite() {
       <rect x="8" y="8" width="84" height="134" rx="4" fill="none" stroke="#d9a441" strokeWidth="1.2" />
       <circle cx="50" cy="66" r="36" fill={PAPIER} />
       <image href={katze} x="19" y="36" width="62" height="60" />
-      <text x="50" y="127" textAnchor="middle" fontFamily="Patrick Hand" fontSize="16" fill={PAPIER}>Letzte Stunde</text>
+      <text x="50" y="127" textAnchor="middle" fontFamily="Patrick Hand" fontSize="16" fill={PAPIER}>{text}</text>
     </svg>
   );
 }
