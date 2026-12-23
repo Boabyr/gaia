@@ -1,87 +1,91 @@
 import type { Fachfarbe } from "../typen";
+import biologie from "./kartenbilder/biologie.webp";
+import chemie from "./kartenbilder/chemie.webp";
+import frei from "./kartenbilder/frei.webp";
+import katze from "./kartenbilder/katze.webp";
+import mathe from "./kartenbilder/mathe.webp";
+import physik from "./kartenbilder/physik.webp";
+import plus2 from "./kartenbilder/plus2.webp";
+import tausch from "./kartenbilder/tausch.webp";
+import test from "./kartenbilder/test.webp";
+import vertretung from "./kartenbilder/vertretung.webp";
 
-/** Karten als Schulhefte: Umschlag in der Farbe des Fachs, Etikett mit der Zahl. */
-export const FACH: Record<Fachfarbe, { name: string; farbe: string; dunkel: string }> = {
-  chemie: { name: "Chemie", farbe: "#2a9458", dunkel: "#17693b" },
-  physik: { name: "Physik", farbe: "#2f6fbf", dunkel: "#1b4a8c" },
-  mathe: { name: "Mathe", farbe: "#d4402f", dunkel: "#9b2517" },
-  musik: { name: "Musik", farbe: "#eeb422", dunkel: "#a87400" },
+/** Karten wie alte Schulwandtafeln: Farbe und Bild zeigen das Fach, links oben steht der Wert. */
+export const FACH: Record<Fachfarbe, { name: string; farbe: string; dunkel: string; bild: string }> = {
+  mathe: { name: "Mathe", farbe: "#2f7fd0", dunkel: "#123b73", bild: mathe },
+  physik: { name: "Physik", farbe: "#d9442f", dunkel: "#7c1a10", bild: physik },
+  biologie: { name: "Biologie", farbe: "#4bb031", dunkel: "#0f4d2a", bild: biologie },
+  chemie: { name: "Chemie", farbe: "#f0b52a", dunkel: "#7a5200", bild: chemie },
 };
-const FAECHER = Object.keys(FACH) as Fachfarbe[];
-const SONDER: Record<string, string> = {
-  frei: "Freistunde", tausch: "Stundentausch", plus2: "Hausübung", vertretung: "Vertretung", test: "Überraschungstest",
+const SONDER: Record<string, { name: string; bild: string }> = {
+  frei: { name: "Freistunde", bild: frei },
+  tausch: { name: "Stundentausch", bild: tausch },
+  plus2: { name: "Hausübung", bild: plus2 },
+  vertretung: { name: "Vertretung", bild: vertretung },
+  test: { name: "Überraschungstest", bild: test },
 };
+const PAPIER = "#fff8e6", TINTE = "#1c2740";
 
 export function kartenname(karte: string): string {
   const [fach, wert] = karte.split("-");
-  return wert ? `${FACH[fach as Fachfarbe].name} ${SONDER[wert] ?? wert}` : SONDER[fach];
+  return wert ? `${FACH[fach as Fachfarbe].name} ${SONDER[wert]?.name ?? wert}` : SONDER[fach].name;
 }
 
-function Muster({ fach }: { fach: Fachfarbe }) {
-  const d = FACH[fach].dunkel;
-  const orte = [[16, 18], [50, 12], [84, 20], [14, 124], [50, 132], [86, 122]];
+/** Der Wert in der Ecke: Zahl, +2, +4 oder ein Zeichen. */
+function Ecke({ wert, farbe }: { wert: string; farbe: string }) {
+  const zeichen: Record<string, string> = {
+    frei: "M-8-4H4V3q0 5-5 5h-2q-5 0-5-5zM4-2h2q3 0 3 3t-3 3h-2M-5-7q-2-2 0-4M0-7q-2-2 0-4",
+    tausch: "M-9-3H7M3-7l4 4-4 4M9 5H-7M-3 1l-4 4 4 4",
+    vertretung: "M-8-7H-1Q0-7 0-5 0-7 1-7H8V6H1Q0 6 0 8 0 6-1 6H-8ZM0-5V7",
+  };
+  const text = { plus2: "+2", test: "+4" }[wert] ?? wert;
+  const breite = text.startsWith("+") ? 37 : 29;
   return (
-    <g fill="none" stroke={d} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" opacity=".75">
-      {orte.map(([x, y]) => (
-        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-          {fach === "chemie" && <path d="M-3-8v6l-7 11h20l-7-11v-6M-5-8h10M-6 4h12" />}
-          {fach === "physik" && <><ellipse rx="11" ry="4.5" transform="rotate(35)" /><ellipse rx="11" ry="4.5" transform="rotate(-35)" /><circle r="1.6" fill={d} /></>}
-          {fach === "mathe" && <path d="M-9 8h18l-18-16zM-5 4h5l-5-5z" />}
-          {fach === "musik" && <><path d="M-4 6V-8l11-2V4" /><circle cx="-7" cy="6" r="3" fill={d} /><circle cx="4" cy="4" r="3" fill={d} /></>}
-        </g>
-      ))}
-    </g>
+    <>
+      <rect x="6" y="6" width={breite} height="29" rx="14.5" fill={PAPIER} stroke={farbe} strokeWidth="1.7" />
+      {zeichen[wert]
+        ? <path d={zeichen[wert]} transform="translate(20.5 20.5)" fill="none" stroke={farbe} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        : <text x={6 + breite / 2} y="29.5" textAnchor="middle" fontFamily="Patrick Hand" fontSize={text.startsWith("+") ? 24 : 29} fill={farbe}>{text}</text>}
+      {/* Damit sich 6 und 9 nicht verwechseln lassen */}
+      {(wert === "6" || wert === "9") && <path d="M15.5 32h10" stroke={farbe} strokeWidth="1.8" strokeLinecap="round" />}
+    </>
   );
-}
-
-function Zeichen({ wert }: { wert: string }) {
-  const strich = { fill: "none", stroke: "#1f3a7a", strokeWidth: 4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  switch (wert) {
-    case "frei":      // Kaffeetasse
-      return <g {...strich}><path d="M-15-5h25v12q0 9-9 9h-7q-9 0-9-9zM10-1h5q6 0 6 6t-6 6h-5" /><path d="M-8-13q-4-4 0-8M3-13q-4-4 0-8" strokeWidth="3" /></g>;
-    case "tausch":
-      return <g {...strich}><path d="M-17-7h31l-8-8M17 8h-31l8 8" /></g>;
-    case "plus2":
-      return <text y="13" textAnchor="middle" fontFamily="Patrick Hand" fontSize="42" fill="#c22e1e">+2</text>;
-    case "test":
-      return <text y="13" textAnchor="middle" fontFamily="Patrick Hand" fontSize="42" fill="#c22e1e">+4</text>;
-    case "vertretung":
-      return <text y="15" textAnchor="middle" fontFamily="Patrick Hand" fontSize="46" fill="#1f3a7a">?</text>;
-    default:
-      return <text y="17" textAnchor="middle" fontFamily="Patrick Hand" fontSize="54" fill="#1f3a7a">{wert}</text>;
-  }
 }
 
 export function Karte({ karte, wunsch }: { karte: string; wunsch?: Fachfarbe }) {
   const [teil, w] = karte.split("-");
   const fach = w ? (teil as Fachfarbe) : wunsch;
   const wert = w ?? teil;
-  const unter = SONDER[wert] ?? (fach ? FACH[fach].name : "");
+  const { name, bild } = SONDER[wert] ?? FACH[fach!];
+  const dunkel = fach ? FACH[fach].dunkel : TINTE;
   return (
-    <svg className="karte" viewBox="0 0 100 144" role="img" aria-label={kartenname(karte) + (wunsch && !w ? `, gewünscht ist ${FACH[wunsch].name}` : "")}>
-      {w || wunsch ? <rect width="100" height="144" rx="7" fill={FACH[fach!].farbe} />
-        : <g><clipPath id="ecke"><rect width="100" height="144" rx="7" /></clipPath><g clipPath="url(#ecke)">{FAECHER.map((f, i) => <rect key={f} x={(i % 2) * 50} y={i > 1 ? 72 : 0} width="50" height="72" fill={FACH[f].farbe} />)}</g></g>}
-      {w && <Muster fach={fach!} />}
-      <rect width="8" height="144" rx="3" fill="#00000038" />
-      <g transform="translate(52 72)">
-        <rect x="-37" y="-39" width="74" height="78" rx="4" fill="#fff" />
-        <path d="M-31 21h62" stroke="#b9cfe2" strokeWidth="1.4" />
-        <g transform="translate(0 -9)"><Zeichen wert={wert} /></g>
-        <text y="33" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize={unter.length > 14 ? 7.6 : unter.length > 10 ? 9 : 11} fill="#1f3a7a">{unter}</text>
-      </g>
-      <rect x=".75" y=".75" width="98.5" height="142.5" rx="6.5" fill="none" stroke="#0003" strokeWidth="1.5" />
+    <svg className="karte" viewBox="0 0 100 150" role="img" aria-label={kartenname(karte) + (wunsch && !w ? `, gewünscht ist ${FACH[wunsch].name}` : "")}>
+      <rect width="100" height="150" rx="9" fill={PAPIER} />
+      {fach ? <rect x="4" y="4" width="92" height="142" rx="6" fill={FACH[fach].farbe} /> : <>
+        <path d="M50 4H10a6 6 0 0 0-6 6v60h46z" fill={FACH.mathe.farbe} />
+        <path d="M50 4h40a6 6 0 0 1 6 6v60H50z" fill={FACH.physik.farbe} />
+        <path d="M4 70h46v60H4z" fill={FACH.biologie.farbe} />
+        <path d="M50 70h46v60H50z" fill={FACH.chemie.farbe} />
+      </>}
+      <circle cx="50" cy="77" r="42" fill={PAPIER} opacity={fach ? 0.32 : 0.55} />
+      <image href={bild} x="7" y="41" width="86" height="72" />
+      <path d="M4 127h92v13a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill={dunkel} />
+      <text x="50" y="140" textAnchor="middle" fontFamily="Andika" fontWeight="700" fontSize={name.length > 14 ? 8.2 : 9.6} fill={PAPIER}>{name}</text>
+      <Ecke wert={wert} farbe={dunkel} />
     </svg>
   );
 }
 
-/** Rückseite: eine kleine Tafel mit Schuluhr kurz vor Schluss. */
+/** Rückseite: Die Schulkatze verschläft die letzte Stunde. */
 export function Rueckseite() {
   return (
-    <svg className="karte" viewBox="0 0 100 144" aria-hidden>
-      <rect width="100" height="144" rx="7" fill="#a9794a" /><rect x="7" y="7" width="86" height="130" rx="3" fill="#1f4d3a" />
-      <g fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"><circle cx="50" cy="62" r="25" /><path d="M50 62V45M50 62l-13-7" /></g>
-      {[0, 90, 180, 270].map((w) => <path key={w} d="M50 40v4" stroke="#fff" strokeWidth="2" transform={`rotate(${w} 50 62)`} />)}
-      <text x="50" y="112" textAnchor="middle" fontFamily="Patrick Hand" fontSize="17" fill="#fff">Letzte Stunde</text>
+    <svg className="karte" viewBox="0 0 100 150" aria-hidden>
+      <rect width="100" height="150" rx="9" fill={PAPIER} />
+      <rect x="4" y="4" width="92" height="142" rx="6" fill={TINTE} />
+      <rect x="8" y="8" width="84" height="134" rx="4" fill="none" stroke="#d9a441" strokeWidth="1.2" />
+      <circle cx="50" cy="66" r="36" fill={PAPIER} />
+      <image href={katze} x="19" y="36" width="62" height="60" />
+      <text x="50" y="127" textAnchor="middle" fontFamily="Patrick Hand" fontSize="16" fill={PAPIER}>Letzte Stunde</text>
     </svg>
   );
 }

@@ -86,7 +86,7 @@ export type Tisch = {
   spiel: unknown;
 };
 export type SpielBasis = { leute: string[]; sieger: string[] | null; verlauf: string[] };
-export type Fachfarbe = "chemie" | "physik" | "mathe" | "musik";
+export type Fachfarbe = "mathe" | "physik" | "biologie" | "chemie";
 export type LetzteStundeSicht = SpielBasis & {
   dran: string | null; rest: number; hand: string[]; spielbar: string[]; gezogen: string | null;
   karten: Record<string, number>; oben: string; fach: Fachfarbe; richtung: 1 | -1; vergessen: string | null;

@@ -20,20 +20,20 @@ class LetzteStunde(unittest.TestCase):
         s = self.spiel()
         passt = [k for k in ("chemie-1", "physik-5", "physik-1", "vertretung", "test") if s.passt(k)]
         self.assertEqual(passt, ["chemie-1", "physik-5", "vertretung", "test"])
-        s.ablage, s.fach = ["vertretung"], "musik"
-        self.assertTrue(s.passt("musik-1"))
+        s.ablage, s.fach = ["vertretung"], "biologie"
+        self.assertTrue(s.passt("biologie-1"))
         self.assertFalse(s.passt("chemie-5"))
 
     def test_sonderkarten(self):
         for karte, dran, mehr in (("chemie-frei", "2", 0), ("chemie-tausch", "2", 0), ("chemie-plus2", "2", 2),
                                   ("test", "2", 4), ("vertretung", "1", 0), ("chemie-9", "1", 0)):
             s = self.spiel()
-            s.haende["0"] = [karte, "musik-1", "musik-2"]
+            s.haende["0"] = [karte, "biologie-1", "biologie-2"]
             s.zug("0", {"art": "legen", "karte": karte, "fach": "physik"}, 1)
             self.assertEqual(s.am_zug, dran, karte)
             self.assertEqual(len(s.haende["1"]), 7 + mehr, karte)
         s = self.spiel(2)
-        s.haende["0"] = ["chemie-tausch", "musik-1", "musik-2"]
+        s.haende["0"] = ["chemie-tausch", "biologie-1", "biologie-2"]
         s.zug("0", {"art": "legen", "karte": "chemie-tausch"}, 1)
         self.assertEqual(s.am_zug, "0")
 
@@ -49,7 +49,7 @@ class LetzteStunde(unittest.TestCase):
     def test_ansage(self):
         for ansage in (True, False):
             s = self.spiel()
-            s.haende["0"] = ["chemie-1", "musik-1"]
+            s.haende["0"] = ["chemie-1", "biologie-1"]
             s.zug("0", {"art": "legen", "karte": "chemie-1", "ansage": ansage}, 1)
             if ansage:
                 with self.assertRaises(GehtNicht):
@@ -61,9 +61,9 @@ class LetzteStunde(unittest.TestCase):
     def test_ziehen_und_stapel_mischen(self):
         s = self.spiel()
         s.stapel, s.ablage = [], ["physik-1", "chemie-5"]
-        s.haende["0"] = ["musik-2"]
+        s.haende["0"] = ["biologie-2"]
         s.zug("0", {"art": "ziehen"}, 1)
-        self.assertEqual((s.haende["0"], s.ablage, s.am_zug), (["musik-2", "physik-1"], ["chemie-5"], "1"))
+        self.assertEqual((s.haende["0"], s.ablage, s.am_zug), (["biologie-2", "physik-1"], ["chemie-5"], "1"))
         s.zug("1", {"art": "ziehen"}, 1)        # nichts mehr da: aussetzen statt Absturz
         self.assertEqual(s.am_zug, "2")
 
@@ -79,8 +79,8 @@ class LetzteStunde(unittest.TestCase):
 
     def test_fremde_karten_bleiben_geheim(self):
         s = self.spiel()
-        s.haende["1"] = ["musik-tausch"]
-        self.assertNotIn("musik-tausch", str(s.sicht("0", 0)))
+        s.haende["1"] = ["biologie-tausch"]
+        self.assertNotIn("biologie-tausch", str(s.sicht("0", 0)))
         self.assertEqual(s.sicht("fremd", 0)["hand"], [])
 
 

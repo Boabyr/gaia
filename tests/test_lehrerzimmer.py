@@ -206,7 +206,7 @@ class LehrerzimmerTest(Basis):
         spiel = self.cog.tische.von("1").spiel
         spiel.dran, spiel.haende[spiel.leute[0]] = 0, ["vertretung"]
         b = await self.tu("spielzug", {"1": "ada", "2": "ben"}[spiel.leute[0]], art="legen",
-                          karte="vertretung", fach="musik")
+                          karte="vertretung", fach="biologie")
         self.assertEqual(b["tisch"]["spiel"]["sieger"], [spiel.leute[0]])
         self.assertEqual((get_moodlecoins(spiel.leute[0]), zustand.daten["user_xp"][spiel.leute[0]]), (3, 10))
         r = await self.client.get("/api/tisch", headers={"Authorization": "Bearer ben"})

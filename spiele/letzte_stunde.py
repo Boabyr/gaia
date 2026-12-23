@@ -1,6 +1,6 @@
 """„Letzte Stunde“: Karten ablegen nach Fach oder Zahl. Wer nur noch eine hat, sagt es an.
 
-Karten sind Texte: "chemie-7", "physik-frei", "musik-tausch", "mathe-plus2", "vertretung", "test".
+Karten sind Texte: "chemie-7", "physik-frei", "biologie-tausch", "mathe-plus2", "vertretung", "test".
   frei: Freistunde, die nächste Person setzt aus     tausch: Stundentausch, Richtung dreht um
   plus2: Hausübung, zwei Karten ziehen und aussetzen  vertretung: Fach wünschen
   test: Überraschungstest, Fach wünschen, vier Karten ziehen und aussetzen
@@ -8,7 +8,7 @@ Karten sind Texte: "chemie-7", "physik-frei", "musik-tausch", "mathe-plus2", "ve
 from fehler import GehtNicht
 from spiele.grundlage import COMPUTER_DENKT, RundenSpiel
 
-FAECHER = ("chemie", "physik", "mathe", "musik")
+FAECHER = ("mathe", "physik", "biologie", "chemie")
 FREIE = ("vertretung", "test")
 STARTKARTEN = 7
 

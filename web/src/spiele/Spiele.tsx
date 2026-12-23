@@ -12,7 +12,7 @@ import { StadtLandFluss } from "./StadtLandFluss";
 const ANGEBOT: Record<Spielart, { text: string; bild: ReactNode; regeln: string[] }> = {
   letzte_stunde: {
     text: "Karten ablegen nach Fach oder Zahl. Wer nur noch eine hat, ruft „Letzte Stunde!“.",
-    bild: <span className="faecherbild"><Karte karte="chemie-7" /><Karte karte="musik-plus2" /><Karte karte="vertretung" /></span>,
+    bild: <span className="faecherbild"><Karte karte="mathe-7" /><Karte karte="biologie-plus2" /><Karte karte="vertretung" /></span>,
     regeln: [
       "Leg eine Karte, die zum Fach oder zur Zahl passt. Geht nichts, zieh eine.",
       "Freistunde: Die nächste Person setzt aus. Stundentausch: Die Richtung dreht sich um.",
