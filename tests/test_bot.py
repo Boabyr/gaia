@@ -1,6 +1,7 @@
 """Bot ohne Verbindung zu Discord: Start, Hilfe und die wichtigsten Abläufe."""
 import re
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import discord
@@ -61,6 +62,38 @@ class BotTest(Basis):
         schlecht.delete.assert_awaited_once()
         gut.delete.assert_not_awaited()
         befehle.assert_awaited_once()
+
+    async def test_verbotswort_ausnahme_nur_fuer_admins(self):
+        zustand.daten["verbotsworte"].append("mist")
+        kern = self.bot.get_cog("Kern")
+        for text, admin, geloescht in (("!verbot_loeschen mist", True, False), ("!verbot_loeschen mist", False, True),
+                                       ("!verbot_ so ein mist", True, True)):
+            n = self.nachricht(text)
+            n.author.guild_permissions.administrator = admin
+            with patch.object(self.bot, "process_commands", AsyncMock()):
+                await kern.on_message(n)
+            self.assertEqual(n.delete.await_count, int(geloescht), (text, admin))
+
+    async def test_rolle_mit_moderationsrechten_gibt_es_nie(self):
+        moodlecoins.add_moodlecoins(1, 60)
+        c = self.ctx(server_rollen=[self.rolle("VIP", manage_messages=True)])
+        self.assertIn("nichts bezahlt", await self.ruf("buy", c, "rolle_vip"))
+        c.author.add_roles.assert_not_awaited()
+        self.assertEqual(moodlecoins.get_moodlecoins(1), 60)
+
+    async def test_unzustellbare_erinnerung_haelt_niemanden_auf(self):
+        from erinnerung import TEXT_MAX, erinnerung_hinzufuegen, pruefe_erinnerungen
+        await self.ruf("erinnerung", self.ctx(), eingabe="30m " + "x" * (TEXT_MAX + 1))
+        self.assertNotIn("1", zustand.daten["erinnerungen"])
+        leute = {i: MagicMock(send=AsyncMock()) for i in (1, 2)}
+        leute[1].send.side_effect = discord.HTTPException(MagicMock(status=400), "zu lang")
+        for uid in ("1", "2"):
+            erinnerung_hinzufuegen(uid, "Skript", datetime(2020, 1, 1, tzinfo=timezone.utc), zustand.daten, zustand.speichern)
+        client = MagicMock(guilds=[MagicMock(get_member=leute.get)])
+        with self.assertLogs(level="WARNING"):
+            await pruefe_erinnerungen(client, zustand.daten, zustand.speichern)
+        leute[2].send.assert_awaited_once()
+        self.assertEqual(zustand.daten["erinnerungen"], {"1": [], "2": []})
 
     async def test_kaufen(self):
         vip = self.rolle("VIP")

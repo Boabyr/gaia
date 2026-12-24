@@ -195,6 +195,13 @@ class LehrerzimmerTest(Basis):
         for name in ("VIP", "Physik", None, ["Chemie"]):    # nur Fächer, die es am Server gibt
             await self.tu("fach", erwartet=409, name=name, an=True)
 
+    async def test_im_timeout_nur_zusehen(self):
+        self.server.members[1].is_timed_out.return_value = True
+        await self.tu("umfrage", wer="ben", erwartet=409, frage="Wann?", optionen=["Mo", "Di"])
+        self.kanal.send.assert_not_awaited()
+        r = await self.client.get("/api/stand", headers={"Authorization": "Bearer ben"})
+        self.assertEqual(r.status, 200)
+
     async def test_spielen(self):
         await self.tu("tisch_neu", art="letzte_stunde")
         await self.tu("tisch_start", erwartet=409)

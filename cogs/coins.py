@@ -21,8 +21,8 @@ async def kaufe(member, artikel: str) -> str:
     if not spend_moodlecoins(member.id, item["price"]):
         raise GehtNicht(f"❌ Das kostet {item['price']} MoodleCoins, du hast {get_moodlecoins(member.id)}.")
     try:
-        await member.add_roles(rolle, reason="Im Shop gekauft")
-    except discord.HTTPException as e:
+        await rollen.vergib(member, rolle, "Im Shop gekauft")
+    except (discord.HTTPException, GehtNicht) as e:
         add_moodlecoins(member.id, item["price"])
         print(f"⚠️ Shop: Rolle {rolle.name} nicht vergeben: {e}")
         raise GehtNicht("⚠️ Ich darf diese Rolle nicht vergeben. Du hast nichts bezahlt.") from None
