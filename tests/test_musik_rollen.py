@@ -232,10 +232,13 @@ class Rollen(Basis):
         gesperrt = MagicMock(guild=s)
         gesperrt.name = "bot-log"
         gesperrt.permissions_for.return_value = discord.Permissions.none()
-        s.text_channels = [gesperrt]
+        offen = MagicMock(guild=s)
+        offen.name = "bot-log"
+        offen.permissions_for.return_value = discord.Permissions(view_channel=True, send_messages=True)
+        s.text_channels = [gesperrt, offen]     # der offene darf das Protokoll nie bekommen
         c = self.ctx()
         c.guild, c.defer = s, AsyncMock()
-        with patch.object(type(self.bot), "guilds", [s]), patch.object(self.bot, "get_channel", return_value=gesperrt):
+        with patch.object(type(self.bot), "server", s), patch.object(self.bot, "get_channel", return_value=gesperrt):
             self.assertIn("Kanäle verwalten", await self.ruf("einrichten", c))
             s.create_text_channel.assert_not_awaited()
             namen = {a.kwargs["name"] for a in s.create_role.await_args_list}

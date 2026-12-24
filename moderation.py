@@ -42,11 +42,12 @@ MODLOG_NAME = "bot-log"  # Rückfall, wenn MODLOG_CHANNEL_ID fehlt oder Gaia dor
 
 
 def modlog_kanal(bot):
-    """Mod-Kanal: MODLOG_CHANNEL_ID aus der Umgebung, sonst der Textkanal #bot-log."""
+    """Mod-Kanal: MODLOG_CHANNEL_ID aus der Umgebung, sonst ein privates #bot-log auf Gaias Server."""
     from konfig import MODLOG_CHANNEL_ID
     kandidaten = [bot.get_channel(MODLOG_CHANNEL_ID) if MODLOG_CHANNEL_ID else None]
-    kandidaten += [c for g in getattr(bot, "guilds", []) for c in getattr(g, "text_channels", [])
-                   if c.name == MODLOG_NAME]
+    # Im Protokoll stehen Verwarnungen: nie in einen Kanal ausweichen, den alle lesen können
+    kandidaten += [c for c in (bot.server.text_channels if bot.server else [])
+                   if c.name == MODLOG_NAME and not c.permissions_for(c.guild.default_role).view_channel]
     kanal = next((c for c in kandidaten if c and c.permissions_for(c.guild.me).send_messages), None)
     if kanal is None:
         print(f"⚠️ Kein Mod-Log-Kanal, in dem Gaia schreiben darf (MODLOG_CHANNEL_ID={MODLOG_CHANNEL_ID}, #{MODLOG_NAME}).")
