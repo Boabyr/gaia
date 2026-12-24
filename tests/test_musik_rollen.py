@@ -226,6 +226,34 @@ class Rollen(Basis):
         rollen.ordne_zu(s, "Mathematik", "")
         self.assertIsNone(rollen.finde(s, "Mathematik"))
 
+    async def test_einrichten(self):
+        s = self.baue(self.rolle("📐 Mathe"), self.rolle("VIP"))
+        s.create_role, s.create_text_channel = AsyncMock(), AsyncMock(return_value=MagicMock(mention="#bot-log"))
+        gesperrt = MagicMock(guild=s)
+        gesperrt.name = "bot-log"
+        gesperrt.permissions_for.return_value = discord.Permissions.none()
+        s.text_channels = [gesperrt]
+        c = self.ctx()
+        c.guild, c.defer = s, AsyncMock()
+        with patch.object(type(self.bot), "guilds", [s]), patch.object(self.bot, "get_channel", return_value=gesperrt):
+            self.assertIn("Kanäle verwalten", await self.ruf("einrichten", c))
+            s.create_text_channel.assert_not_awaited()
+            namen = {a.kwargs["name"] for a in s.create_role.await_args_list}
+            self.assertTrue({"Chemie", "Physik", "Musik", "Goldene Tafel"} <= namen)
+            self.assertFalse({"Mathematik", "VIP"} & namen)      # ähnlich oder schon da
+            for a in s.create_role.await_args_list:
+                self.assertEqual(a.kwargs["permissions"].value, 0)
+
+            s.me.guild_permissions = discord.Permissions(manage_roles=True, manage_channels=True)
+            self.assertIn("#bot-log", await self.ruf("einrichten", c))
+            sicht = s.create_text_channel.await_args.kwargs["overwrites"]
+            self.assertEqual((sicht[s.default_role].view_channel, sicht[s.me].view_channel), (False, True))
+
+            s.create_text_channel.reset_mock()
+            gesperrt.permissions_for.return_value = discord.Permissions(send_messages=True)
+            await self.ruf("einrichten", c)
+            s.create_text_channel.assert_not_awaited()
+
     async def test_bericht_und_befehl(self):
         s = self.baue(self.rolle("Chemie", speak=True), self.rolle("Lehr|kraft", administrator=True))
         text = rollen.bericht(s)

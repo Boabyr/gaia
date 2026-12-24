@@ -38,19 +38,27 @@ def dauer_lesbar(dauer: timedelta) -> str:
 # ---------------------------------------------------------------------------------------
 # Mod-Log
 
-MODLOG_NAME = "bot-log"  # Rückfall, wenn MODLOG_CHANNEL_ID nicht gesetzt ist
+MODLOG_NAME = "bot-log"  # Rückfall, wenn MODLOG_CHANNEL_ID fehlt oder Gaia dort nicht schreiben darf
 
 
 def modlog_kanal(bot):
     """Mod-Kanal: MODLOG_CHANNEL_ID aus der Umgebung, sonst der Textkanal #bot-log."""
     from konfig import MODLOG_CHANNEL_ID
-    kanal = bot.get_channel(MODLOG_CHANNEL_ID) if MODLOG_CHANNEL_ID else None
+    kandidaten = [bot.get_channel(MODLOG_CHANNEL_ID) if MODLOG_CHANNEL_ID else None]
+    kandidaten += [c for g in getattr(bot, "guilds", []) for c in getattr(g, "text_channels", [])
+                   if c.name == MODLOG_NAME]
+    kanal = next((c for c in kandidaten if c and c.permissions_for(c.guild.me).send_messages), None)
     if kanal is None:
-        kanal = next((c for g in getattr(bot, "guilds", []) for c in getattr(g, "text_channels", [])
-                      if c.name == MODLOG_NAME), None)
-    if kanal is None:
-        print(f"⚠️ Mod-Log-Kanal nicht gefunden (MODLOG_CHANNEL_ID={MODLOG_CHANNEL_ID}, #{MODLOG_NAME}).")
+        print(f"⚠️ Kein Mod-Log-Kanal, in dem Gaia schreiben darf (MODLOG_CHANNEL_ID={MODLOG_CHANNEL_ID}, #{MODLOG_NAME}).")
     return kanal
+
+
+async def lege_modlog_an(guild):
+    """Neuer Kanal nur für den Besitzer (der sieht immer alles), Administratoren und Gaia."""
+    return await guild.create_text_channel(MODLOG_NAME, reason="Gaia einrichten", overwrites={
+        guild.default_role: discord.PermissionOverwrite(view_channel=False),
+        guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, embed_links=True,
+                                              attach_files=True, read_message_history=True)})
 
 
 async def modlog(bot, titel: str, text: str, farbe=None, view=None) -> None:

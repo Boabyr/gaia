@@ -88,6 +88,20 @@ async def vergib(member, rolle, grund: str | None = None) -> None:
     await member.add_roles(rolle, reason=grund)
 
 
+async def lege_fehlende_an(guild) -> tuple[list[str], list[str]]:
+    """Legt fehlende Rollen ohne jedes Recht an. Gibt (neu, übersprungen) zurück."""
+    neu, aehnlich = [], []
+    for b in scanne(guild)["braucht"]:
+        if b["rolle"]:
+            continue
+        if b["vorschlag"]:      # „Mathe“ gibt es schon: zuordnen statt doppelt anlegen
+            aehnlich.append(f"{b['name']} (vielleicht **{b['vorschlag']['name']}**?)")
+            continue
+        await guild.create_role(name=b["name"], permissions=discord.Permissions.none(), reason="Gaia einrichten")
+        neu.append(b["name"])
+    return neu, aehnlich
+
+
 def ordne_zu(guild, name: str, rollen_id: str) -> str:
     """Verbindet Gaias Rolle mit einer am Server; ohne ID gilt wieder der Name."""
     if name not in [n for _, n in gebraucht()]:
