@@ -1,37 +1,24 @@
-# shop.py
-# Zentrales Shop-Modul für MoodleCoins
+"""Angebot im MoodleCoin-Shop. Hier Artikel ergänzen; Rollen müssen am Server so heißen."""
 
 SHOP_ITEMS = {
     "rolle_vip": {
         "name": "VIP",
         "type": "role",
         "price": 50,
-        "description": "Exklusive VIP-Rolle mit besonderen Rechten."
+        "description": "Die VIP-Rolle.",
     },
     "rolle_eventmanager": {
         "name": "Event-Manager",
         "type": "role",
         "price": 75,
-        "description": "Organisiere Events und erhalte Sonderrechte."
+        "description": "Rolle für alle, die Treffen organisieren.",
     },
-    "musikbot": {
-        "name": "Musikbot",
-        "type": "feature",
-        "price": 30,
-        "description": "Schaltet den Musikbot frei."
-    },
-    "advent_special": {
-        "name": "Advent-Special",
-        "type": "feature",
-        "price": 20,
-        "description": "Exklusiver Adventkalender-Inhalt."
-    }
 }
 
-def list_items():
-    """Gibt alle Shop-Items zurück."""
+
+def list_items() -> dict:
     return SHOP_ITEMS
 
-def get_item(key: str):
-    """Gibt ein einzelnes Item zurück, wenn es existiert."""
-    return SHOP_ITEMS.get(key)
+
+def get_item(key: str) -> dict | None:
+    return SHOP_ITEMS.get(key.strip().lower())

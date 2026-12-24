@@ -1,0 +1,10 @@
+.git
+.env
+__pycache__
+tests
+*.db*
+data.json
+heartbeat*
+web/node_modules
+web/dist
+docs
