@@ -12,6 +12,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from db import DB_DATEI, Datenspeicher
+from katze import neue_katze
 from utils import (VERLAUF_AUFBEWAHRUNG_TAGE, buche_xp, deckel_anwenden, get_level,
                    streak_zuschlag, verlauf_aufraeumen)
 from zeit import heute, jetzt
@@ -72,7 +73,9 @@ def _uebernimm_altdaten(ordner: str) -> None:
                 # Kein Merker: nach dem Reparieren der Datei klappt es beim nächsten Start
                 return
             for uid, eintrag in alt.items():
-                daten[bereich].setdefault(uid, eintrag["coins"] if bereich == "coins" else eintrag)
+                # Katzen aus der allerersten Fassung kennen weder "start" noch "gesund"
+                daten[bereich].setdefault(uid, eintrag["coins"] if bereich == "coins"
+                                          else {**neue_katze(jetzt()), **eintrag})
             print(f"📦 {len(alt)} Einträge aus {pfad} übernommen.")
             break
     daten["altdaten_uebernommen"] = True

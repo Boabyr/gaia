@@ -60,6 +60,15 @@ class Altdaten(MitSpeicher):
             os.unlink(os.path.join(self.tmp.name, f))
         self.leeren()
 
+    def test_katze_im_aeltesten_format(self):
+        self.frisch()
+        self.schreibe("data_tamagotchi.json", json.dumps({"7": {
+            "name": "Mimi", "hunger": 40, "happiness": 70, "energy": 60,
+            "last_update": "2025-11-20T09:55:00"}}))
+        zustand.starten(self.tmp.name)
+        k = katze.hole(zustand.daten["katzen"], "7", zufall=lambda: 0.99)
+        self.assertEqual((k["name"], k["gesund"], katze.alter(k)[0]), ("Mimi", True, "Kitten"))
+
     def test_uebernahme_genau_einmal(self):
         self.frisch()
         self.schreibe("data_moodlecoins.json", json.dumps({"7": {"coins": 42, "history": []}}))
