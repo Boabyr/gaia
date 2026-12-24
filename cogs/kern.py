@@ -25,7 +25,9 @@ class Kern(commands.Cog):
     async def _verbotswort_behandeln(self, message) -> bool:
         """Löscht eine Nachricht mit Verbotswort. True, wenn eines drin war."""
         # Sonst löscht "!verbot_loeschen xy" sich selbst, bevor es wirkt
-        if message.guild is None or message.content.lower().startswith("!verbot_"):
+        if message.guild is None or (
+                message.content.startswith(("!verbot_hinzufuegen ", "!verbot_loeschen "))
+                and message.author.guild_permissions.administrator):
             return False
         wort = finde_verbotswort(message.content, daten["verbotsworte"])
         if not wort:
@@ -103,8 +105,8 @@ class Kern(commands.Cog):
                 print(f"⚠️ Die Startrolle {STARTROLLE} gibt es am Server nicht.")
             else:
                 try:
-                    await member.add_roles(rolle, reason="Startrolle für neue Mitglieder")
-                except discord.HTTPException as e:
+                    await rollen.vergib(member, rolle, "Startrolle für neue Mitglieder")
+                except (discord.HTTPException, GehtNicht) as e:
                     print(f"⚠️ Startrolle nicht vergeben: {e}")
         kanal = self.bot.get_channel(WELCOME_CHANNEL_ID) if WELCOME_CHANNEL_ID else None
         if kanal is None:
@@ -125,8 +127,8 @@ class Kern(commands.Cog):
         if rolle is None:
             return
         try:
-            await (member.add_roles(rolle) if geben else member.remove_roles(rolle))
-        except discord.HTTPException as e:
+            await (rollen.vergib(member, rolle) if geben else member.remove_roles(rolle))
+        except (discord.HTTPException, GehtNicht) as e:
             print(f"⚠️ Rolle {name} nicht geändert: {e}")
 
     @commands.Cog.listener()

@@ -81,6 +81,13 @@ def problem(rolle) -> str | None:
     return None
 
 
+async def vergib(member, rolle, grund: str | None = None) -> None:
+    """Gibt eine Rolle, aber nie eine mit Moderationsrechten. Jede Vergabe läuft hier durch."""
+    if hindernis := problem(rolle):
+        raise GehtNicht(f"⚠️ **{rolle.name}** kann ich nicht vergeben: {hindernis}.")
+    await member.add_roles(rolle, reason=grund)
+
+
 def ordne_zu(guild, name: str, rollen_id: str) -> str:
     """Verbindet Gaias Rolle mit einer am Server; ohne ID gilt wieder der Name."""
     if name not in [n for _, n in gebraucht()]:

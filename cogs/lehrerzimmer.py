@@ -319,6 +319,8 @@ class Lehrerzimmer(commands.Cog):
         tu = self.aktionen.get(body.get("aktion")) if isinstance(body.get("aktion"), str) else None
         if tu is None:
             raise GehtNicht("Das kenne ich nicht.")
+        if self._member(uid).is_timed_out():
+            raise GehtNicht("🔇 Du bist gerade stummgeschaltet und kannst nur zusehen.")
         try:
             ergebnis = await tu(uid, body)
         except ValueError as e:         # so melden abwesenheit.py und geburtstage.py falsche Eingaben
@@ -421,7 +423,7 @@ class Lehrerzimmer(commands.Cog):
         if rolle is None:
             raise GehtNicht("⚠️ Dieses Fach gibt es nicht.")
         try:
-            await (member.add_roles(rolle) if b.get("an") else member.remove_roles(rolle))
+            await (rollen.vergib(member, rolle) if b.get("an") else member.remove_roles(rolle))
         except discord.HTTPException:
             raise GehtNicht("⚠️ Ich darf diese Rolle nicht vergeben.") from None
         return f"✅ {name} ist {'eingetragen' if b.get('an') else 'ausgetragen'}."

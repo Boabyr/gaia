@@ -7,6 +7,7 @@ from discord.ext import commands
 import dienste
 import rollen
 import zustand
+from fehler import GehtNicht
 from konfig import level_rewards
 from moodlecoins import get_moodlecoins
 from utils import (get_level, get_profil_stats, get_title, titel_text, xp_summe,
@@ -58,10 +59,10 @@ class XP(commands.Cog):
         orden = [rollen.finde(member.guild, n) for n in level_rewards.values()]
         alte = [r for r in member.roles if r in orden and r != rolle]
         try:
-            await member.add_roles(rolle, reason="Level-Orden")
+            await rollen.vergib(member, rolle, "Level-Orden")
             if alte:
                 await member.remove_roles(*alte, reason="Höherer Level-Orden")
-        except discord.HTTPException as e:
+        except (discord.HTTPException, GehtNicht) as e:
             print(f"⚠️ Orden {name} nicht vergeben: {e}")
             return False
         return True

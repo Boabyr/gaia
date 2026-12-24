@@ -1,8 +1,11 @@
 import discord
 from datetime import date, datetime, timezone, timedelta
+import logging
 import re
 
 from zeit import TZ, nach_wien
+
+TEXT_MAX = 300  # wie im Lehrerzimmer
 
 
 # ---------------------------------------------------------------------------------------
@@ -199,6 +202,10 @@ async def cmd_erinnere(ctx, eingabe: str, global_data: dict, speichere_daten):
         )
         return
 
+    if len(text) > TEXT_MAX:
+        await ctx.send(f"⚠️ Der Text darf höchstens {TEXT_MAX} Zeichen lang sein.")
+        return
+
     uid = str(ctx.author.id)
     erinnerung_hinzufuegen(uid, text, faellig, global_data, speichere_daten)
 
@@ -249,7 +256,8 @@ async def pruefe_erinnerungen(client, global_data, speichere_daten):
     erinnerungen = global_data.get("erinnerungen", {})
     geaendert = False
 
-    for uid, liste in erinnerungen.items():
+    # Kopie: Während des Sendens kann jemand eine neue Erinnerung anlegen
+    for uid, liste in list(erinnerungen.items()):
         faellige = [e for e in liste if datetime.fromisoformat(e["faellig"]) <= jetzt]
         if not faellige:
             continue
@@ -267,8 +275,9 @@ async def pruefe_erinnerungen(client, global_data, speichere_daten):
                         f"⏰ **Erinnerung:** {e['text']}\n"
                         f"_(Eingestellt für {nach_wien(datetime.fromisoformat(e['faellig'])).strftime('%d.%m.%Y %H:%M')} Uhr)_"
                     )
-                except discord.Forbidden:
-                    pass
+                except discord.HTTPException as fehler:
+                    # Trotzdem entfernen, sonst hält eine unzustellbare alle anderen auf
+                    logging.warning("Erinnerung für %s nicht zugestellt: %s", uid, fehler)
 
         # Fällige entfernen
         global_data["erinnerungen"][uid] = [

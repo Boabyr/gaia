@@ -62,6 +62,7 @@ def mitglied(uid, name, admin=False, rollen=()):
     m = MagicMock(id=uid, bot=False, display_name=name, mention=f"<@{uid}>")
     m.roles, m.add_roles, m.remove_roles = list(rollen), AsyncMock(), AsyncMock()
     m.guild_permissions = SimpleNamespace(administrator=admin, manage_messages=admin)
+    m.is_timed_out.return_value = False
     return m
 
 
