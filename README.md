@@ -85,7 +85,9 @@ Nur `DISCORD_TOKEN` ist Pflicht.
 
 ### Rollen am Server
 
-Der Bot legt keine Rollen an. Diese Namen erwartet er, wenn du die Funktion nutzen willst:
+`/einrichten` legt fehlende Rollen an, ohne jedes Recht, und dazu `#bot-log`, falls Gaia noch keinen
+Kanal fürs Moderationsprotokoll hat. Den Kanal sehen nur Besitzer, Administratoren und Gaia. Dafür
+braucht Gaia einmalig „Kanäle verwalten“. Diese Rollennamen erwartet der Bot:
 
 - Fächer (`!rollenmenue`): Chemie, Physik, Mathematik, Musik
 - Shop: VIP, Event-Manager

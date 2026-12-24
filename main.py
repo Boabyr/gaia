@@ -18,7 +18,7 @@ ADMIN_RECHTE = {
     "mute": "moderate_members", "unmute": "moderate_members",
     **dict.fromkeys(["verwarnungen_loeschen", "verbot_liste", "verbot_hinzufuegen", "verbot_loeschen",
                      "addxp", "removexp", "geburtstag_admin", "geburtstag_admin_loeschen",
-                     "rollenmenue", "rollenscan", "rollenmessage", "export"], "administrator"),
+                     "einrichten", "rollenmenue", "rollenscan", "rollenmessage", "export"], "administrator"),
 }
 
 

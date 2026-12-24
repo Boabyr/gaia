@@ -81,6 +81,7 @@ ADMIN = [
     "`!verbot_liste`, `!verbot_hinzufuegen <Wort>`, `!verbot_loeschen <Wort>`",
     "`!addxp @Mitglied <Menge>`, `!removexp @Mitglied <Menge>`",
     "`!geburtstag_admin @Mitglied TT.MM`, `!geburtstag_admin_loeschen @Mitglied`",
+    "`!einrichten`: fehlende Rollen und den Protokoll-Kanal anlegen",
     "`!rollenscan`: alle Rollen am Server auslesen und mit denen von Gaia abgleichen",
     "`!rollenmenue`: Nachricht für die Fach-Rollen posten",
     "`!rollenmessage [ID]`: bestehende Nachricht dafür verwenden",

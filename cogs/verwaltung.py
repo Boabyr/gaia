@@ -8,6 +8,7 @@ import rollen
 import zustand
 from hilfe import HilfeMenue, start_embed
 from konfig import reaction_role_map, rollen_beschreibung
+from moderation import lege_modlog_an, modlog_kanal
 from rollen import setze_rollen_message_id
 from umfrage import cmd_jaein, cmd_umfrage
 from zustand import daten, speichern
@@ -96,6 +97,35 @@ class Verwaltung(commands.Cog):
         datei = discord.File(io.BytesIO(rollen.lege_bericht_ab(ctx.guild).encode()), filename="rollen-scan.md")
         await ctx.send("Die Datei enthält alles mit Rechten und Reihenfolge, zum Weitergeben und Prüfen.",
                        embeds=embeds, file=datei, ephemeral=True)
+
+    @commands.hybrid_command()
+    @commands.guild_only()
+    @commands.has_permissions(administrator=True)
+    async def einrichten(self, ctx):
+        """Legt fehlende Rollen und den Protokoll-Kanal an."""
+        await ctx.defer(ephemeral=True)
+        zeilen = []
+        try:
+            neu, aehnlich = await rollen.lege_fehlende_an(ctx.guild)
+            zeilen.append("✅ Neue Rollen, alle ohne Rechte: " + ", ".join(neu) if neu else "✅ Keine neue Rolle nötig.")
+            if aehnlich:
+                zeilen.append("⚠️ Nicht angelegt: " + ", ".join(aehnlich)
+                              + ". Zuordnen kannst du sie im Lehrerzimmer unter „Direktion“.")
+        except discord.HTTPException as e:
+            zeilen.append(f"⚠️ Rollen nicht oder nur zum Teil angelegt: {e}")
+        if kanal := modlog_kanal(self.bot):
+            zeilen.append(f"✅ Das Protokoll läuft in {kanal.mention}.")
+        elif not ctx.guild.me.guild_permissions.manage_channels:
+            zeilen.append("⚠️ Kein Protokoll-Kanal: Gib Gaia kurz das Recht „Kanäle verwalten“ und ruf den Befehl "
+                          "noch einmal auf. Danach kannst du es wieder wegnehmen.")
+        else:
+            try:
+                kanal = await lege_modlog_an(ctx.guild)
+                zeilen.append(f"✅ Protokoll-Kanal {kanal.mention} angelegt. Ihn sehen nur du, Administratoren und Gaia. "
+                              "Das Recht „Kanäle verwalten“ kannst du Gaia wieder wegnehmen.")
+            except discord.HTTPException as e:
+                zeilen.append(f"⚠️ Protokoll-Kanal nicht angelegt: {e}")
+        await ctx.send("\n".join(zeilen)[:2000], ephemeral=True)
 
     @commands.hybrid_command()
     @commands.has_permissions(administrator=True)
